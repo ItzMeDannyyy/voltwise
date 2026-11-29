@@ -2,6 +2,8 @@
 .claude/
 .agents/
 AGENTS.md
+GEMINI.md
+graphify-out/
 
 # Node / Expo
 node_modules/
