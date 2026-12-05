@@ -100,6 +100,19 @@ python train.py --window-seconds 30 --min-k 2 --max-k 8
 python train.py --k 4
 ```
 
+### Evaluating the Model
+
+To evaluate both the K-Means clustering/anomaly pipeline and the NILM Power-Plane centroids (in-sample artifact metrics plus 5-fold Stratified Cross-Validation):
+
+```bash
+# Run full evaluation and save JSON report to artifacts/evaluation_metrics.json
+python evaluate.py
+
+# Custom CV folds or skip writing the JSON report
+python evaluate.py --cv-splits 5 --no-save
+python evaluate.py --output artifacts/custom_eval.json
+```
+
 ---
 
 ## 5. Running the FastAPI Service

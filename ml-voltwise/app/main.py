@@ -376,6 +376,11 @@ def stream_telemetry(reading: TelemetryReading):
         if dominant and dominant not in ("None", "Unregistered Load"):
             prediction["dominant_appliance"] = dominant
             prediction["interpretation"] = f"{dominant} (NILM delta P vs delta Q Event)"
+    elif reading.power >= 5.0 and len(nilm_res.get("active_appliances", [])) == 1:
+        active_app = nilm_res["active_appliances"][0]
+        if active_app not in ("None", "Unregistered Load"):
+            prediction["dominant_appliance"] = active_app
+            prediction["interpretation"] = f"{active_app} (NILM Active Load)"
 
     return {
         "status": "predicted",

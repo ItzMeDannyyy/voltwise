@@ -762,11 +762,9 @@ void checkSmartHybridBootPower()
 // PZEM Sensor Functions
 // =========================
 
-// Parasitic Load Tare & Deadband Configuration:
-// The ESP32 (Wi-Fi + MCU dual core + ST7789 LCD + relay coils) consumes ~3.7W from the mains supply.
-// If the CT is clamped before the ESP32 power tap, zero-clamp idle draws and subtract the parasitic baseline.
-const float IOT_PARASITIC_OFFSET_WATTS = 3.7f;
-const float IDLE_CUTOFF_WATTS          = 4.5f;
+// Idle Deadband Configuration (clamp <= 2.5W to 0.00W; no subtraction on active loads):
+// const float IOT_PARASITIC_OFFSET_WATTS = 3.7f;
+const float IDLE_CUTOFF_WATTS = 2.5f;
 
 PowerReadings readPowerSensor()
 {
@@ -789,27 +787,17 @@ PowerReadings readPowerSensor()
   float rawCurrent = pzem.current();
   float rawPower = pzem.power();
 
-  if (!isnan(rawPower))
+  if (!isnan(rawPower) && rawPower <= IDLE_CUTOFF_WATTS)
   {
-    if (rawPower <= IDLE_CUTOFF_WATTS)
-    {
-      // Clamp idle noise and IoT self-consumption to 0
-      readings.power = 0.0f;
-      readings.current = 0.0f;
-    }
-    else
-    {
-      // Subtract parasitic baseline so actual appliance wattage is accurate
-      readings.power = rawPower - IOT_PARASITIC_OFFSET_WATTS;
-      float v = (readings.voltage > 0.0f) ? readings.voltage : 230.0f;
-      float currentOffset = IOT_PARASITIC_OFFSET_WATTS / v;
-      readings.current = max(0.0f, rawCurrent - currentOffset);
-    }
+    // Clamp idle baseline (<= 2.5W) to 0.00W
+    readings.power = 0.0f;
+    readings.current = 0.0f;
   }
   else
   {
-    readings.power = NAN;
-    readings.current = NAN;
+    // Report raw sensor readings with no subtraction above the idle cutoff
+    readings.power = rawPower;
+    readings.current = rawCurrent;
   }
 
   readings.energy = pzem.energy();

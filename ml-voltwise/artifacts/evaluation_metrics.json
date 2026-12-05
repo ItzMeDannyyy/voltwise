@@ -1,0 +1,819 @@
+{
+  "evaluated_at": "2026-12-05T03:04:17.388178+00:00",
+  "kmeans": {
+    "n_samples": 1146,
+    "n_clusters": 3,
+    "window_seconds": 30,
+    "trained_at": "2026-12-05T03:02:32.224847+00:00",
+    "internal_metrics": {
+      "silhouette_score": 0.6412,
+      "davies_bouldin_score": 0.701,
+      "calinski_harabasz_score": 798.4658,
+      "inertia": 4780.696,
+      "n_iter": 3
+    },
+    "k_sweep": [
+      {
+        "k": 2,
+        "silhouette_score": 0.2998,
+        "davies_bouldin_score": 1.4164,
+        "calinski_harabasz_score": 198.998,
+        "inertia": 9761.921
+      },
+      {
+        "k": 3,
+        "silhouette_score": 0.6412,
+        "davies_bouldin_score": 0.701,
+        "calinski_harabasz_score": 798.4658,
+        "inertia": 4780.696
+      },
+      {
+        "k": 4,
+        "silhouette_score": 0.5158,
+        "davies_bouldin_score": 0.8281,
+        "calinski_harabasz_score": 1044.0345,
+        "inertia": 3062.0036
+      },
+      {
+        "k": 5,
+        "silhouette_score": 0.521,
+        "davies_bouldin_score": 0.559,
+        "calinski_harabasz_score": 1272.4768,
+        "inertia": 2098.5484
+      },
+      {
+        "k": 6,
+        "silhouette_score": 0.5005,
+        "davies_bouldin_score": 0.5945,
+        "calinski_harabasz_score": 1398.7523,
+        "inertia": 1606.1942
+      },
+      {
+        "k": 7,
+        "silhouette_score": 0.4912,
+        "davies_bouldin_score": 0.5601,
+        "calinski_harabasz_score": 1389.5001,
+        "inertia": 1377.4736
+      },
+      {
+        "k": 8,
+        "silhouette_score": 0.5363,
+        "davies_bouldin_score": 0.5855,
+        "calinski_harabasz_score": 1631.9687,
+        "inertia": 1038.1872
+      }
+    ],
+    "per_cluster": [
+      {
+        "cluster": 0,
+        "count": 1026,
+        "silhouette_mean": 0.6345,
+        "silhouette_min": 0.0452,
+        "distance_mean": 1.7299,
+        "distance_max": 5.7796,
+        "anomaly_count": 39,
+        "anomaly_rate": 0.038,
+        "dominant_appliance": "Refrigerator / Small Electronics / Laptop / Light Bulb"
+      },
+      {
+        "cluster": 1,
+        "count": 13,
+        "silhouette_mean": 0.3991,
+        "silhouette_min": 0.0317,
+        "distance_mean": 7.4673,
+        "distance_max": 20.356,
+        "anomaly_count": 13,
+        "anomaly_rate": 1.0,
+        "dominant_appliance": "Electric Kettle"
+      },
+      {
+        "cluster": 2,
+        "count": 107,
+        "silhouette_mean": 0.7356,
+        "silhouette_min": 0.0231,
+        "distance_mean": 1.2123,
+        "distance_max": 7.1655,
+        "anomaly_count": 6,
+        "anomaly_rate": 0.0561,
+        "dominant_appliance": "Air Conditioner"
+      }
+    ],
+    "external_metrics": {
+      "cluster_purity": 0.4511,
+      "adjusted_rand_score": 0.1266,
+      "normalized_mutual_info_score": 0.3604,
+      "homogeneity": 0.2233,
+      "completeness": 0.9339,
+      "v_measure": 0.3604,
+      "contingency_table": {
+        "0": {
+          "Air Conditioner": 0,
+          "Electric Kettle": 0,
+          "Laptop": 216,
+          "Light Bulb": 158,
+          "Phone Charger": 250,
+          "Refrigerator": 402
+        },
+        "1": {
+          "Air Conditioner": 1,
+          "Electric Kettle": 12,
+          "Laptop": 0,
+          "Light Bulb": 0,
+          "Phone Charger": 0,
+          "Refrigerator": 0
+        },
+        "2": {
+          "Air Conditioner": 103,
+          "Electric Kettle": 0,
+          "Laptop": 0,
+          "Light Bulb": 0,
+          "Phone Charger": 0,
+          "Refrigerator": 4
+        }
+      }
+    },
+    "anomaly_stats": {
+      "threshold": 2.7309,
+      "flagged_count": 58,
+      "total_count": 1146,
+      "flagged_rate": 0.0506,
+      "distance_mean": 1.7466,
+      "distance_std": 1.0587,
+      "distance_min": 0.3452,
+      "distance_p50": 1.7143,
+      "distance_p90": 2.2777,
+      "distance_p95": 2.7309,
+      "distance_p99": 4.9086,
+      "distance_max": 20.356
+    }
+  },
+  "kmeans_cv": {
+    "skipped": false,
+    "n_splits": 5,
+    "n_clusters": 3,
+    "summary": {
+      "silhouette_score": {
+        "mean": 0.64,
+        "std": 0.0094
+      },
+      "davies_bouldin_score": {
+        "mean": 0.6563,
+        "std": 0.2444
+      },
+      "calinski_harabasz_score": {
+        "mean": 176.8414,
+        "std": 40.3339
+      },
+      "adjusted_rand_score": {
+        "mean": 0.1253,
+        "std": 0.0047
+      },
+      "normalized_mutual_info_score": {
+        "mean": 0.3637,
+        "std": 0.0176
+      },
+      "v_measure": {
+        "mean": 0.3637,
+        "std": 0.0176
+      },
+      "heldout_anomaly_rate": {
+        "mean": 0.0497,
+        "std": 0.0153
+      }
+    },
+    "folds": [
+      {
+        "fold": 1,
+        "train_size": 916,
+        "test_size": 230,
+        "train_threshold": 2.793,
+        "silhouette_score": 0.6473,
+        "davies_bouldin_score": 0.8595,
+        "calinski_harabasz_score": 164.1073,
+        "adjusted_rand_score": 0.1329,
+        "normalized_mutual_info_score": 0.387,
+        "v_measure": 0.387,
+        "heldout_anomaly_rate": 0.0348
+      },
+      {
+        "fold": 2,
+        "train_size": 917,
+        "test_size": 229,
+        "train_threshold": 2.6419,
+        "silhouette_score": 0.6299,
+        "davies_bouldin_score": 0.9085,
+        "calinski_harabasz_score": 143.642,
+        "adjusted_rand_score": 0.1189,
+        "normalized_mutual_info_score": 0.3377,
+        "v_measure": 0.3377,
+        "heldout_anomaly_rate": 0.0742
+      },
+      {
+        "fold": 3,
+        "train_size": 917,
+        "test_size": 229,
+        "train_threshold": 2.8118,
+        "silhouette_score": 0.6329,
+        "davies_bouldin_score": 0.7867,
+        "calinski_harabasz_score": 144.8398,
+        "adjusted_rand_score": 0.1237,
+        "normalized_mutual_info_score": 0.3572,
+        "v_measure": 0.3572,
+        "heldout_anomaly_rate": 0.0393
+      },
+      {
+        "fold": 4,
+        "train_size": 917,
+        "test_size": 229,
+        "train_threshold": 2.6338,
+        "silhouette_score": 0.6353,
+        "davies_bouldin_score": 0.4137,
+        "calinski_harabasz_score": 178.3343,
+        "adjusted_rand_score": 0.1237,
+        "normalized_mutual_info_score": 0.3572,
+        "v_measure": 0.3572,
+        "heldout_anomaly_rate": 0.0611
+      },
+      {
+        "fold": 5,
+        "train_size": 917,
+        "test_size": 229,
+        "train_threshold": 2.826,
+        "silhouette_score": 0.6545,
+        "davies_bouldin_score": 0.313,
+        "calinski_harabasz_score": 253.2836,
+        "adjusted_rand_score": 0.1274,
+        "normalized_mutual_info_score": 0.3794,
+        "v_measure": 0.3794,
+        "heldout_anomaly_rate": 0.0393
+      }
+    ]
+  },
+  "nilm": {
+    "n_active_samples": 13302,
+    "classes": [
+      "Air Conditioner",
+      "Electric Kettle",
+      "Laptop",
+      "Light Bulb",
+      "Phone Charger",
+      "Refrigerator"
+    ],
+    "in_sample": {
+      "n_centroids": 8,
+      "with_tolerance": {
+        "accuracy": 0.8086,
+        "macro_precision": 0.9074,
+        "macro_recall": 0.8598,
+        "macro_f1": 0.859,
+        "weighted_precision": 0.9001,
+        "weighted_recall": 0.8086,
+        "weighted_f1": 0.821,
+        "unregistered_count": 560,
+        "unregistered_rate": 0.0421,
+        "per_class": {
+          "Air Conditioner": {
+            "precision": 0.9976,
+            "recall": 0.804,
+            "f1": 0.8904,
+            "support": 1531
+          },
+          "Electric Kettle": {
+            "precision": 1.0,
+            "recall": 0.988,
+            "f1": 0.9939,
+            "support": 166
+          },
+          "Laptop": {
+            "precision": 0.9993,
+            "recall": 0.8987,
+            "f1": 0.9463,
+            "support": 3218
+          },
+          "Light Bulb": {
+            "precision": 0.5811,
+            "recall": 0.9815,
+            "f1": 0.73,
+            "support": 2319
+          },
+          "Phone Charger": {
+            "precision": 0.9767,
+            "recall": 0.4918,
+            "f1": 0.6542,
+            "support": 3664
+          },
+          "Refrigerator": {
+            "precision": 0.8895,
+            "recall": 0.9946,
+            "f1": 0.9391,
+            "support": 2404
+          }
+        },
+        "confusion_matrix": {
+          "Air Conditioner": {
+            "Air Conditioner": 1231,
+            "Electric Kettle": 0,
+            "Laptop": 0,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 297,
+            "Unregistered Load": 3
+          },
+          "Electric Kettle": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 164,
+            "Laptop": 1,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 0,
+            "Unregistered Load": 1
+          },
+          "Laptop": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 0,
+            "Laptop": 2892,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 0,
+            "Unregistered Load": 326
+          },
+          "Light Bulb": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 0,
+            "Laptop": 0,
+            "Light Bulb": 2276,
+            "Phone Charger": 43,
+            "Refrigerator": 0,
+            "Unregistered Load": 0
+          },
+          "Phone Charger": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 0,
+            "Laptop": 0,
+            "Light Bulb": 1641,
+            "Phone Charger": 1802,
+            "Refrigerator": 0,
+            "Unregistered Load": 221
+          },
+          "Refrigerator": {
+            "Air Conditioner": 3,
+            "Electric Kettle": 0,
+            "Laptop": 1,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 2391,
+            "Unregistered Load": 9
+          }
+        }
+      },
+      "unbounded": {
+        "accuracy": 0.8252,
+        "macro_precision": 0.8831,
+        "macro_recall": 0.8699,
+        "macro_f1": 0.8601,
+        "weighted_precision": 0.8633,
+        "weighted_recall": 0.8252,
+        "weighted_f1": 0.8244,
+        "unregistered_count": 0,
+        "unregistered_rate": 0.0,
+        "per_class": {
+          "Air Conditioner": {
+            "precision": 0.9976,
+            "recall": 0.804,
+            "f1": 0.8904,
+            "support": 1531
+          },
+          "Electric Kettle": {
+            "precision": 0.988,
+            "recall": 0.988,
+            "f1": 0.988,
+            "support": 166
+          },
+          "Laptop": {
+            "precision": 0.9993,
+            "recall": 0.8987,
+            "f1": 0.9463,
+            "support": 3218
+          },
+          "Light Bulb": {
+            "precision": 0.5802,
+            "recall": 0.9815,
+            "f1": 0.7293,
+            "support": 2319
+          },
+          "Phone Charger": {
+            "precision": 0.8444,
+            "recall": 0.5508,
+            "f1": 0.6667,
+            "support": 3664
+          },
+          "Refrigerator": {
+            "precision": 0.8891,
+            "recall": 0.9967,
+            "f1": 0.9398,
+            "support": 2404
+          }
+        },
+        "confusion_matrix": {
+          "Air Conditioner": {
+            "Air Conditioner": 1231,
+            "Electric Kettle": 2,
+            "Laptop": 0,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 298
+          },
+          "Electric Kettle": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 164,
+            "Laptop": 1,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 1
+          },
+          "Laptop": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 0,
+            "Laptop": 2892,
+            "Light Bulb": 0,
+            "Phone Charger": 326,
+            "Refrigerator": 0
+          },
+          "Light Bulb": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 0,
+            "Laptop": 0,
+            "Light Bulb": 2276,
+            "Phone Charger": 43,
+            "Refrigerator": 0
+          },
+          "Phone Charger": {
+            "Air Conditioner": 0,
+            "Electric Kettle": 0,
+            "Laptop": 0,
+            "Light Bulb": 1646,
+            "Phone Charger": 2018,
+            "Refrigerator": 0
+          },
+          "Refrigerator": {
+            "Air Conditioner": 3,
+            "Electric Kettle": 0,
+            "Laptop": 1,
+            "Light Bulb": 1,
+            "Phone Charger": 3,
+            "Refrigerator": 2396
+          }
+        }
+      }
+    },
+    "cross_validation": {
+      "skipped": false,
+      "n_splits": 5,
+      "with_tolerance": {
+        "summary": {
+          "accuracy": {
+            "mean": 0.809,
+            "std": 0.0038
+          },
+          "macro_precision": {
+            "mean": 0.9083,
+            "std": 0.0034
+          },
+          "macro_recall": {
+            "mean": 0.8614,
+            "std": 0.006
+          },
+          "macro_f1": {
+            "mean": 0.8605,
+            "std": 0.0061
+          },
+          "weighted_f1": {
+            "mean": 0.8218,
+            "std": 0.0053
+          },
+          "unregistered_rate": {
+            "mean": 0.043,
+            "std": 0.0055
+          }
+        },
+        "oof_overall": {
+          "accuracy": 0.809,
+          "macro_precision": 0.9082,
+          "macro_recall": 0.8614,
+          "macro_f1": 0.8605,
+          "weighted_precision": 0.9011,
+          "weighted_recall": 0.809,
+          "weighted_f1": 0.8218,
+          "unregistered_count": 572,
+          "unregistered_rate": 0.043,
+          "per_class": {
+            "Air Conditioner": {
+              "precision": 0.996,
+              "recall": 0.8204,
+              "f1": 0.8997,
+              "support": 1531
+            },
+            "Electric Kettle": {
+              "precision": 1.0,
+              "recall": 0.988,
+              "f1": 0.9939,
+              "support": 166
+            },
+            "Laptop": {
+              "precision": 0.9993,
+              "recall": 0.895,
+              "f1": 0.9443,
+              "support": 3218
+            },
+            "Light Bulb": {
+              "precision": 0.5802,
+              "recall": 0.981,
+              "f1": 0.7292,
+              "support": 2319
+            },
+            "Phone Charger": {
+              "precision": 0.9761,
+              "recall": 0.4904,
+              "f1": 0.6529,
+              "support": 3664
+            },
+            "Refrigerator": {
+              "precision": 0.8978,
+              "recall": 0.9938,
+              "f1": 0.9433,
+              "support": 2404
+            }
+          },
+          "confusion_matrix": {
+            "Air Conditioner": {
+              "Air Conditioner": 1256,
+              "Electric Kettle": 0,
+              "Laptop": 0,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 272,
+              "Unregistered Load": 3
+            },
+            "Electric Kettle": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 164,
+              "Laptop": 1,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 0,
+              "Unregistered Load": 1
+            },
+            "Laptop": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 0,
+              "Laptop": 2880,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 0,
+              "Unregistered Load": 338
+            },
+            "Light Bulb": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 0,
+              "Laptop": 0,
+              "Light Bulb": 2275,
+              "Phone Charger": 44,
+              "Refrigerator": 0,
+              "Unregistered Load": 0
+            },
+            "Phone Charger": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 0,
+              "Laptop": 0,
+              "Light Bulb": 1646,
+              "Phone Charger": 1797,
+              "Refrigerator": 0,
+              "Unregistered Load": 221
+            },
+            "Refrigerator": {
+              "Air Conditioner": 5,
+              "Electric Kettle": 0,
+              "Laptop": 1,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 2389,
+              "Unregistered Load": 9
+            }
+          }
+        },
+        "folds": [
+          {
+            "fold": 1,
+            "accuracy": 0.8065,
+            "macro_precision": 0.9101,
+            "macro_recall": 0.8582,
+            "macro_f1": 0.8599,
+            "weighted_f1": 0.821,
+            "unregistered_rate": 0.0492
+          },
+          {
+            "fold": 2,
+            "accuracy": 0.8083,
+            "macro_precision": 0.9083,
+            "macro_recall": 0.8626,
+            "macro_f1": 0.862,
+            "weighted_f1": 0.8224,
+            "unregistered_rate": 0.047
+          },
+          {
+            "fold": 3,
+            "accuracy": 0.812,
+            "macro_precision": 0.9091,
+            "macro_recall": 0.8676,
+            "macro_f1": 0.8647,
+            "weighted_f1": 0.8247,
+            "unregistered_rate": 0.0402
+          },
+          {
+            "fold": 4,
+            "accuracy": 0.8038,
+            "macro_precision": 0.902,
+            "macro_recall": 0.8515,
+            "macro_f1": 0.8492,
+            "weighted_f1": 0.8124,
+            "unregistered_rate": 0.0338
+          },
+          {
+            "fold": 5,
+            "accuracy": 0.8143,
+            "macro_precision": 0.912,
+            "macro_recall": 0.8673,
+            "macro_f1": 0.8668,
+            "weighted_f1": 0.8284,
+            "unregistered_rate": 0.0447
+          }
+        ]
+      },
+      "unbounded": {
+        "summary": {
+          "accuracy": {
+            "mean": 0.8257,
+            "std": 0.0059
+          },
+          "macro_precision": {
+            "mean": 0.8834,
+            "std": 0.002
+          },
+          "macro_recall": {
+            "mean": 0.8717,
+            "std": 0.007
+          },
+          "macro_f1": {
+            "mean": 0.8615,
+            "std": 0.0062
+          },
+          "weighted_f1": {
+            "mean": 0.8249,
+            "std": 0.0065
+          }
+        },
+        "oof_overall": {
+          "accuracy": 0.8257,
+          "macro_precision": 0.8833,
+          "macro_recall": 0.8717,
+          "macro_f1": 0.8615,
+          "weighted_precision": 0.8632,
+          "weighted_recall": 0.8257,
+          "weighted_f1": 0.8249,
+          "unregistered_count": 0,
+          "unregistered_rate": 0.0,
+          "per_class": {
+            "Air Conditioner": {
+              "precision": 0.996,
+              "recall": 0.821,
+              "f1": 0.9001,
+              "support": 1531
+            },
+            "Electric Kettle": {
+              "precision": 0.988,
+              "recall": 0.988,
+              "f1": 0.988,
+              "support": 166
+            },
+            "Laptop": {
+              "precision": 0.9993,
+              "recall": 0.895,
+              "f1": 0.9443,
+              "support": 3218
+            },
+            "Light Bulb": {
+              "precision": 0.5793,
+              "recall": 0.981,
+              "f1": 0.7285,
+              "support": 2319
+            },
+            "Phone Charger": {
+              "precision": 0.8394,
+              "recall": 0.5494,
+              "f1": 0.6641,
+              "support": 3664
+            },
+            "Refrigerator": {
+              "precision": 0.8976,
+              "recall": 0.9958,
+              "f1": 0.9442,
+              "support": 2404
+            }
+          },
+          "confusion_matrix": {
+            "Air Conditioner": {
+              "Air Conditioner": 1257,
+              "Electric Kettle": 2,
+              "Laptop": 0,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 272
+            },
+            "Electric Kettle": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 164,
+              "Laptop": 1,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 1
+            },
+            "Laptop": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 0,
+              "Laptop": 2880,
+              "Light Bulb": 0,
+              "Phone Charger": 338,
+              "Refrigerator": 0
+            },
+            "Light Bulb": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 0,
+              "Laptop": 0,
+              "Light Bulb": 2275,
+              "Phone Charger": 44,
+              "Refrigerator": 0
+            },
+            "Phone Charger": {
+              "Air Conditioner": 0,
+              "Electric Kettle": 0,
+              "Laptop": 0,
+              "Light Bulb": 1651,
+              "Phone Charger": 2013,
+              "Refrigerator": 0
+            },
+            "Refrigerator": {
+              "Air Conditioner": 5,
+              "Electric Kettle": 0,
+              "Laptop": 1,
+              "Light Bulb": 1,
+              "Phone Charger": 3,
+              "Refrigerator": 2394
+            }
+          }
+        },
+        "folds": [
+          {
+            "fold": 1,
+            "accuracy": 0.8283,
+            "macro_precision": 0.882,
+            "macro_recall": 0.8716,
+            "macro_f1": 0.8618,
+            "weighted_f1": 0.8278
+          },
+          {
+            "fold": 2,
+            "accuracy": 0.8294,
+            "macro_precision": 0.8862,
+            "macro_recall": 0.8758,
+            "macro_f1": 0.8662,
+            "weighted_f1": 0.829
+          },
+          {
+            "fold": 3,
+            "accuracy": 0.8241,
+            "macro_precision": 0.8844,
+            "macro_recall": 0.875,
+            "macro_f1": 0.8638,
+            "weighted_f1": 0.8233
+          },
+          {
+            "fold": 4,
+            "accuracy": 0.815,
+            "macro_precision": 0.8805,
+            "macro_recall": 0.8583,
+            "macro_f1": 0.8495,
+            "weighted_f1": 0.813
+          },
+          {
+            "fold": 5,
+            "accuracy": 0.8316,
+            "macro_precision": 0.8841,
+            "macro_recall": 0.8779,
+            "macro_f1": 0.8661,
+            "weighted_f1": 0.8312
+          }
+        ]
+      }
+    }
+  }
+}

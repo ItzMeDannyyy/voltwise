@@ -88,12 +88,16 @@ def auto_label_cluster(row: pd.Series, dominant_appliance: Optional[str] = None)
     elif power > 150:
         return f"Medium Load{app_tag}"
     elif power > 20:
+        if "laptop" in app_lower or "notebook" in app_lower or "macbook" in app_lower:
+            return f"Computing / Laptop Load{app_tag}"
         return f"Low Load / Cycling{app_tag}"
     elif power > 3:
-        if "light" in app_lower and ("small" in app_lower or "electron" in app_lower or "cell" in app_lower or "phone" in app_lower):
+        if "light" in app_lower and ("small" in app_lower or "electron" in app_lower or "cell" in app_lower or "phone" in app_lower or "laptop" in app_lower):
             return f"Low-Power Lighting / Electronics{app_tag}"
         elif "light" in app_lower or "bulb" in app_lower:
             return f"Low-Power Lighting{app_tag}"
+        elif "laptop" in app_lower or "notebook" in app_lower or "macbook" in app_lower:
+            return f"Low-Power Computing / Laptop{app_tag}"
         elif "cell" in app_lower or "phone" in app_lower or "charg" in app_lower or "electron" in app_lower:
             return f"Low-Power Device / Electronics{app_tag}"
         return f"Low-Power Electronics / Lighting{app_tag}"
@@ -193,7 +197,9 @@ def train(
                     clean_names = []
                     for name in significant:
                         n_lower = name.lower()
-                        if "light" in n_lower or "bulb" in n_lower:
+                        if "laptop" in n_lower or "notebook" in n_lower or "macbook" in n_lower:
+                            clean_names.append("Laptop")
+                        elif "light" in n_lower or "bulb" in n_lower:
                             clean_names.append("Light Bulb")
                         elif "cell" in n_lower or "phone" in n_lower or "charg" in n_lower:
                             clean_names.append("Small Electronics")
@@ -212,7 +218,9 @@ def train(
                 else:
                     top_app = counts.index[0]
                     n_lower = top_app.lower()
-                    if "light" in n_lower or "bulb" in n_lower:
+                    if "laptop" in n_lower or "notebook" in n_lower or "macbook" in n_lower:
+                        dominant_apps[c] = "Laptop"
+                    elif "light" in n_lower or "bulb" in n_lower:
                         dominant_apps[c] = "Light Bulb"
                     elif "cell" in n_lower or "phone" in n_lower or "charg" in n_lower:
                         dominant_apps[c] = "Small Electronics"

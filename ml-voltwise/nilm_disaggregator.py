@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -25,11 +26,13 @@ def compute_reactive_power(voltage: float, current: float, active_power: float) 
 def normalize_appliance_name(raw_name: str) -> str:
     """Maps dataset filename / appliance column to standard user-friendly appliance label."""
     n = raw_name.lower().replace("_", " ")
+    if any(k in n for k in ("laptop", "notebook", "macbook", "chromebook", "thinkpad", "ultrabook", "computer", "workstation")):
+        return "Laptop"
     if "cell" in n or "phone" in n or "charg" in n or "samsung" in n:
         return "Phone Charger"
     elif "light" in n or "bulb" in n or "lamp" in n:
         return "Light Bulb"
-    elif "air" in n or "conditioner" in n or "ac" in n:
+    elif "air" in n or "conditioner" in n or bool(re.search(r"\bac\b", n)):
         return "Air Conditioner"
     elif "refrigerator" in n or "fridge" in n:
         return "Refrigerator"
@@ -107,7 +110,7 @@ def extract_nilm_centroids(
             continue
 
         # Simple ON/OFF loads use K=1; cycling compressors or multi-speed loads use K=2
-        n_states = 2 if app_name == "Refrigerator" else 1
+        n_states = 2 if app_name in ("Refrigerator", "Laptop") else 1
 
         if n_states > 1 and len(active) >= 30:
             km = KMeans(n_clusters=n_states, random_state=42, n_init="auto")
@@ -254,6 +257,8 @@ class NILMEventDisaggregator:
             # Steady state: absorb gradual sensor drift (0.15 EMA factor)
             state["baseline_p"] += delta_p * 0.15
             state["baseline_q"] += delta_q * 0.15
+            if power < self.noise_deadband:
+                state["active_appliances"].clear()
             transition = "STEADY"
             matched_app = None
             is_match = False
@@ -326,6 +331,8 @@ class NILMEventDisaggregator:
             # Adopt new power baseline so the step event does not re-trigger
             state["baseline_p"] = power
             state["baseline_q"] = q_var
+            if power < self.noise_deadband:
+                state["active_appliances"].clear()
 
         result = {
             "panel_id": panel_id,

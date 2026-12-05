@@ -17,15 +17,15 @@
     "id": "phone_charger",
     "appliance": "Phone Charger",
     "category": "Phone Charger",
-    "mu_p": 7.47,
-    "mu_q": 9.58,
+    "mu_p": 7.48,
+    "mu_q": 9.59,
     "mu_i": 0.051,
     "mu_v": 237.5,
     "mu_pf": 0.61,
-    "std_p": 0.82,
-    "std_q": 0.9,
-    "tolerance_radius": 3.04,
-    "sample_count": 3671
+    "std_p": 0.8,
+    "std_q": 0.87,
+    "tolerance_radius": 2.95,
+    "sample_count": 3664
   },
   {
     "id": "electric_kettle",
@@ -40,6 +40,34 @@
     "std_q": 21.0,
     "tolerance_radius": 453.57,
     "sample_count": 166
+  },
+  {
+    "id": "laptop_mode_1",
+    "appliance": "Laptop (Mode 1)",
+    "category": "Laptop",
+    "mu_p": 55.36,
+    "mu_q": 74.16,
+    "mu_i": 0.383,
+    "mu_v": 241.6,
+    "mu_pf": 0.6,
+    "std_p": 9.57,
+    "std_q": 12.24,
+    "tolerance_radius": 38.84,
+    "sample_count": 1645
+  },
+  {
+    "id": "laptop_mode_2",
+    "appliance": "Laptop (Mode 2)",
+    "category": "Laptop",
+    "mu_p": 17.08,
+    "mu_q": 29.43,
+    "mu_i": 0.141,
+    "mu_v": 241.3,
+    "mu_pf": 0.49,
+    "std_p": 7.39,
+    "std_q": 9.93,
+    "tolerance_radius": 30.94,
+    "sample_count": 1573
   },
   {
     "id": "light_bulb",

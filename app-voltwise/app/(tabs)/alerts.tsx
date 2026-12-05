@@ -51,9 +51,10 @@ function isTariffAlert(alert: AlertItem): boolean {
 function getApplianceCategory(name?: string): string {
   if (!name) return "General";
   const lower = name.toLowerCase();
+  if (lower.includes("laptop") || lower.includes("notebook") || lower.includes("macbook") || lower.includes("computer")) return "Electronics";
   if (lower.includes("light") || lower.includes("bulb") || lower.includes("lamp")) return "Lighting";
   if (lower.includes("kettle") || lower.includes("boiler") || lower.includes("heat")) return "Kitchen";
-  if (lower.includes("air") || lower.includes("condition") || lower.includes("ac") || lower.includes("cool")) return "Cooling";
+  if (lower.includes("air") || lower.includes("condition") || /\bac\b/.test(lower) || lower.includes("cool")) return "Cooling";
   if (lower.includes("refrigerat") || lower.includes("fridge")) return "Kitchen";
   if (lower.includes("phone") || lower.includes("cell") || lower.includes("charg")) return "Electronics";
   if (lower.includes("tv") || lower.includes("entertain")) return "Entertainment";
@@ -66,11 +67,13 @@ function parseAlertAppliance(alert: AlertItem): { appName: string; watts: number
   const combined = `${title} ${desc}`.toLowerCase();
 
   let appName = "Light Bulb";
-  if (combined.includes("kettle") || combined.includes("boiler")) {
+  if (combined.includes("laptop") || combined.includes("notebook") || combined.includes("macbook") || combined.includes("computer")) {
+    appName = "Laptop";
+  } else if (combined.includes("kettle") || combined.includes("boiler")) {
     appName = "Electric Kettle";
   } else if (combined.includes("light") || combined.includes("bulb") || combined.includes("lamp")) {
     appName = "Light Bulb";
-  } else if (combined.includes("air") || combined.includes("condition") || combined.includes("ac")) {
+  } else if (combined.includes("air") || combined.includes("condition") || /\bac\b/.test(combined)) {
     appName = "Air Conditioner";
   } else if (combined.includes("fridge") || combined.includes("refrigerat")) {
     appName = "Refrigerator";

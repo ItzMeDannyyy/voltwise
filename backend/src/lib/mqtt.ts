@@ -295,21 +295,23 @@ export const handleMessage = async (
           state.lastApplianceDetected = prediction.dominant_appliance;
 
           if (currentUserId !== null) {
-            // Check if appliance newly switched ON or changed dominant state (idle cutoff: 5.0W)
-            const isNewActive =
-              prediction.dominant_appliance !== lastActiveAppliance && watts >= 5.0;
+            const isFreshActiveSession = lastActiveAppliance === null && watts >= 5.0;
 
             const matchResult = await matchOrTagDevice(
               currentUserId,
               prediction,
               watts,
-              isNewActive
+              isFreshActiveSession
             );
             if (matchResult) {
               predictedDeviceId = matchResult.deviceId;
+              const activeKey = matchResult.isUnregistered
+                ? `unregistered:${matchResult.dominantAppliance}`
+                : `device:${matchResult.deviceId}`;
+              const isNewActive = watts >= 5.0 && activeKey !== lastActiveAppliance;
 
               if (isNewActive) {
-                lastActiveAppliance = prediction.dominant_appliance;
+                lastActiveAppliance = activeKey;
 
                 if (matchResult.isUnregistered) {
                   publishEvent({
@@ -326,13 +328,14 @@ export const handleMessage = async (
                 } else {
                   publishEvent({
                     type: "appliance_detected",
+                    deviceId: matchResult.deviceId,
                     dominantAppliance: matchResult.dominantAppliance,
                     deviceName: matchResult.deviceName,
                     deltaWatts: watts,
                     interpretation: prediction.interpretation,
                     isRegistered: true,
                     isUnregistered: false,
-                    isAnomaly: false,
+                    isAnomaly: matchResult.isAnomaly,
                     at: now.toISOString(),
                   });
                 }

@@ -67,9 +67,10 @@ function AlertsBadge() {
 function getApplianceIcon(name?: string): keyof typeof Ionicons.glyphMap {
   if (!name) return "flash-outline";
   const n = name.toLowerCase();
+  if (n.includes("laptop") || n.includes("notebook") || n.includes("macbook") || n.includes("computer")) return "laptop-outline";
   if (n.includes("kettle") || n.includes("boiler") || n.includes("heat")) return "cafe-outline";
   if (n.includes("light") || n.includes("bulb") || n.includes("lamp")) return "bulb-outline";
-  if (n.includes("air") || n.includes("condition") || n.includes("cool") || n.includes("ac")) return "snow-outline";
+  if (n.includes("air") || n.includes("condition") || n.includes("cool") || /\bac\b/.test(n)) return "snow-outline";
   if (n.includes("fridge") || n.includes("refrigerat")) return "cube-outline";
   if (n.includes("phone") || n.includes("cell") || n.includes("charg")) return "phone-portrait-outline";
   if (n.includes("tv") || n.includes("entertain")) return "tv-outline";
@@ -80,9 +81,10 @@ function getApplianceIcon(name?: string): keyof typeof Ionicons.glyphMap {
 function cleanApplianceName(name?: string): string {
   if (!name) return "Appliance";
   const lower = name.toLowerCase();
+  if (lower.includes("laptop") || lower.includes("notebook") || lower.includes("macbook") || lower.includes("computer")) return "Laptop";
   if (lower.includes("light") || lower.includes("bulb") || lower.includes("lamp")) return "Light Bulb";
   if (lower.includes("kettle") || lower.includes("boiler") || lower.includes("heat")) return "Electric Kettle";
-  if (lower.includes("air") || lower.includes("condition") || lower.includes("ac") || lower.includes("cool")) return "Air Conditioner";
+  if (lower.includes("air") || lower.includes("condition") || /\bac\b/.test(lower) || lower.includes("cool")) return "Air Conditioner";
   if (lower.includes("refrigerat") || lower.includes("fridge")) return "Refrigerator";
   if (lower.includes("phone") || lower.includes("cell") || lower.includes("charg")) return "Phone Charger";
   if (lower.includes("tv") || lower.includes("entertain")) return "Television";
@@ -96,9 +98,10 @@ function cleanApplianceName(name?: string): string {
 function getApplianceCategory(name?: string): string {
   if (!name) return "General";
   const lower = name.toLowerCase();
+  if (lower.includes("laptop") || lower.includes("notebook") || lower.includes("macbook") || lower.includes("computer")) return "Electronics";
   if (lower.includes("light") || lower.includes("bulb") || lower.includes("lamp")) return "Lighting";
   if (lower.includes("kettle") || lower.includes("boiler") || lower.includes("heat")) return "Kitchen";
-  if (lower.includes("air") || lower.includes("condition") || lower.includes("ac") || lower.includes("cool")) return "Cooling";
+  if (lower.includes("air") || lower.includes("condition") || /\bac\b/.test(lower) || lower.includes("cool")) return "Cooling";
   if (lower.includes("refrigerat") || lower.includes("fridge")) return "Kitchen";
   if (lower.includes("phone") || lower.includes("cell") || lower.includes("charg")) return "Electronics";
   if (lower.includes("tv") || lower.includes("entertain")) return "Entertainment";

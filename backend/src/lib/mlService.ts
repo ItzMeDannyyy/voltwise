@@ -146,109 +146,419 @@ export const classifyTelemetry = async (
   }
 };
 
+export interface UserDeviceCandidate {
+  id: number;
+  name: string;
+  category: string | null;
+  status: DeviceStatus | string;
+  enabled?: boolean;
+  ratedWatts?: number;
+}
+
+interface ApplianceSearchProfile {
+  canonical: string;
+  dominantKeywords: string[];
+  nameKeywords: string[];
+  categoryKeywords: string[];
+  excludeKeywords: string[];
+  typicalWatts: number;
+}
+
+const APPLIANCE_PROFILES: ApplianceSearchProfile[] = [
+  {
+    canonical: "Laptop",
+    dominantKeywords: ["laptop", "notebook", "macbook", "chromebook", "thinkpad", "ultrabook", "computer", "workstation"],
+    nameKeywords: [
+      "laptop", "notebook", "macbook", "mac book", "macbook pro", "macbook air", "mac",
+      "thinkpad", "ideapad", "legion", "yoga", "lenovo",
+      "dell", "xps", "inspiron", "latitude", "vostro", "alienware",
+      "hp", "pavilion", "envy", "spectre", "omen", "elitebook", "probook",
+      "asus", "zenbook", "vivobook", "rog", "tuf",
+      "acer", "aspire", "predator", "nitro", "swift",
+      "msi", "razer", "gigabyte", "matebook", "chromebook", "ultrabook", "netbook", "surface",
+      "computer", "pc", "desktop", "workstation", "laptop charger", "laptop adapter",
+      "power brick", "gaming laptop", "work laptop",
+    ],
+    categoryKeywords: ["laptop", "computer", "computers", "computing", "office", "workstation", "tech", "electronics"],
+    excludeKeywords: ["phone", "cellphone", "aircon", "air conditioner", "fridge", "refrigerator", "kettle", "light", "bulb", "lamp", "tv", "television", "fan"],
+    typicalWatts: 45,
+  },
+  {
+    canonical: "Air Conditioner",
+    dominantKeywords: ["air conditioner", "airconditioner", "aircon", "air con", "ac", "hvac", "cooling"],
+    nameKeywords: [
+      "air conditioner", "airconditioner", "aircon", "air con", "air conditioning",
+      "ac", "a c", "air cooler", "aircooler", "cooling unit", "hvac",
+      "split type", "split ac", "window type", "window ac", "inverter ac", "inverter aircon",
+      "portable ac", "central ac", "mini split",
+      "daikin", "carrier", "kolin", "koppel", "midea", "gree", "fujitsu",
+    ],
+    categoryKeywords: ["cooling", "air conditioning", "aircon", "hvac", "climate"],
+    excludeKeywords: ["fan", "electric fan", "stand fan", "desk fan", "ceiling fan", "exhaust fan", "macbook", "laptop", "vacuum"],
+    typicalWatts: 630,
+  },
+  {
+    canonical: "Refrigerator",
+    dominantKeywords: ["refrigerator", "fridge", "freezer"],
+    nameKeywords: [
+      "refrigerator", "fridge", "ref", "freezer", "chiller", "cooler",
+      "icebox", "ice box", "mini fridge", "minifridge", "mini bar", "minibar",
+      "beverage cooler", "wine cooler", "no frost", "fujidenzo", "condura",
+    ],
+    categoryKeywords: ["refrigeration", "refrigerator", "fridge", "cold storage"],
+    excludeKeywords: ["kettle", "microwave", "oven", "toaster", "rice cooker", "blender", "aircon", "air conditioner"],
+    typicalWatts: 120,
+  },
+  {
+    canonical: "Light Bulb",
+    dominantKeywords: ["light", "bulb", "lamp", "lighting"],
+    nameKeywords: [
+      "light", "lights", "light bulb", "lightbulb", "bulb", "lamp",
+      "desk lamp", "table lamp", "floor lamp", "study lamp", "bedside lamp", "reading lamp",
+      "led", "led bulb", "led light", "led strip", "cfl", "fluorescent", "tube light", "t5", "t8",
+      "chandelier", "sconce", "lantern", "spotlight", "downlight", "pinlight", "pin light",
+      "ceiling light", "wall light", "porch light", "outdoor light", "night light", "nightlight",
+      "smart bulb", "smart light", "fixture", "ilaw", "bumbilya",
+    ],
+    categoryKeywords: ["lighting", "light", "lights", "lamp", "bulb"],
+    excludeKeywords: ["phone", "cellphone", "charger", "laptop", "notebook", "macbook", "kettle", "fridge", "refrigerator", "aircon", "tv", "television"],
+    typicalWatts: 7,
+  },
+  {
+    canonical: "Phone Charger",
+    dominantKeywords: ["phone", "cell", "cellphone", "charg", "samsung", "small electronics"],
+    nameKeywords: [
+      "phone", "phone charger", "cellphone", "cell phone", "cell", "cp",
+      "mobile", "mobile phone", "smartphone", "charger", "charging",
+      "fast charger", "wall charger", "usb charger", "usb", "adapter", "power adapter",
+      "powerbank", "power bank", "tablet", "ipad", "earbuds", "airpods", "smartwatch",
+      "watch charger", "gadget", "small electronics",
+      "iphone", "android", "samsung", "galaxy", "xiaomi", "redmi", "poco",
+      "oppo", "vivo", "realme", "huawei", "honor", "pixel", "oneplus", "nokia",
+      "infinix", "tecno", "anker", "ugreen", "baseus",
+    ],
+    categoryKeywords: ["charger", "charging", "phone", "mobile", "electronics", "gadgets", "small electronics"],
+    excludeKeywords: ["light", "bulb", "lamp", "laptop", "notebook", "macbook", "computer", "pc", "aircon", "fridge", "refrigerator", "kettle"],
+    typicalWatts: 8,
+  },
+  {
+    canonical: "Electric Kettle",
+    dominantKeywords: ["kettle", "boiler", "heating"],
+    nameKeywords: [
+      "kettle", "electric kettle", "water kettle", "tea kettle",
+      "boiler", "water boiler", "hot water", "water heater", "water dispenser",
+      "hotpot", "hot pot", "tea maker", "tea", "coffee maker", "coffee", "espresso", "percolator",
+      "thermos", "electric thermos", "airpot", "air pot", "pot",
+      "heater", "heating", "induction", "rice cooker", "multicooker",
+    ],
+    categoryKeywords: ["kettle", "heating", "water heater", "beverage", "kitchen"],
+    excludeKeywords: ["fridge", "refrigerator", "ref", "freezer", "microwave", "oven", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop"],
+    typicalWatts: 1850,
+  },
+  {
+    canonical: "Electric Fan",
+    dominantKeywords: ["fan", "blower", "circulator", "ventilation"],
+    nameKeywords: [
+      "fan", "electric fan", "stand fan", "desk fan", "table fan", "clip fan",
+      "wall fan", "ceiling fan", "box fan", "tower fan", "exhaust fan",
+      "industrial fan", "orbit fan", "air circulator", "blower", "bentilador", "asahi",
+    ],
+    categoryKeywords: ["ventilation", "fan", "airflow"],
+    excludeKeywords: ["aircon", "air conditioner", "ac", "fridge", "kettle", "laptop"],
+    typicalWatts: 55,
+  },
+  {
+    canonical: "Television",
+    dominantKeywords: ["television", "tv", "display", "monitor"],
+    nameKeywords: [
+      "tv", "television", "smart tv", "led tv", "oled tv", "qled tv",
+      "android tv", "google tv", "monitor", "display", "screen", "projector",
+    ],
+    categoryKeywords: ["entertainment", "television", "tv", "display", "media"],
+    excludeKeywords: ["phone", "laptop", "light", "bulb", "fridge", "aircon", "kettle"],
+    typicalWatts: 100,
+  },
+];
+
+const escapeRegExp = (value: string): string =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const normalizeSearchText = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const compactText = (text: string): string =>
+  text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+const hasBoundaryTerm = (normalized: string, compact: string, term: string): boolean => {
+  const normTerm = normalizeSearchText(term);
+  if (!normTerm) return false;
+
+  const pluralSuffix = normTerm.length >= 3 && !normTerm.endsWith("s") ? "(?:s|es)?" : "";
+  const regex = new RegExp(`\\b${escapeRegExp(normTerm)}${pluralSuffix}\\b`);
+  if (regex.test(normalized)) return true;
+
+  const compTerm = compactText(term);
+  if (compTerm.length >= 6 && compact.includes(compTerm)) {
+    return true;
+  }
+  return false;
+};
+
+const editDistanceAtMostOne = (a: string, b: string): boolean => {
+  const lenA = a.length;
+  const lenB = b.length;
+  if (lenA < 5 || lenB < 5 || Math.abs(lenA - lenB) > 1) return false;
+  if (a === b) return true;
+
+  if (lenA === lenB) {
+    const diffIndices: number[] = [];
+    for (let i = 0; i < lenA; i++) {
+      if (a[i] !== b[i]) {
+        diffIndices.push(i);
+        if (diffIndices.length > 2) return false;
+      }
+    }
+    if (diffIndices.length === 1) return true;
+    // Allow a single adjacent character transposition (e.g. "lapotp" <-> "laptop")
+    return (
+      diffIndices.length === 2 &&
+      diffIndices[1] === diffIndices[0] + 1 &&
+      a[diffIndices[0]] === b[diffIndices[1]] &&
+      a[diffIndices[1]] === b[diffIndices[0]]
+    );
+  }
+
+  const shorter = lenA < lenB ? a : b;
+  const longer = lenA < lenB ? b : a;
+  let i = 0;
+  let j = 0;
+  let skipped = false;
+  while (i < shorter.length && j < longer.length) {
+    if (shorter[i] !== longer[j]) {
+      if (skipped) return false;
+      skipped = true;
+      j++;
+    } else {
+      i++;
+      j++;
+    }
+  }
+  return true;
+};
+
+const findProfilesForSegment = (segment: string): ApplianceSearchProfile[] => {
+  const normSeg = normalizeSearchText(segment);
+  const compSeg = compactText(segment);
+  if (!normSeg) return [];
+
+  return APPLIANCE_PROFILES.filter((profile) => {
+    const excluded = profile.excludeKeywords.some((ex) => hasBoundaryTerm(normSeg, compSeg, ex));
+    if (excluded) return false;
+
+    if (
+      profile.dominantKeywords.some(
+        (kw) => hasBoundaryTerm(normSeg, compSeg, kw) || (kw.length >= 5 && normSeg.includes(kw))
+      )
+    ) {
+      return true;
+    }
+    return profile.nameKeywords.some((kw) => hasBoundaryTerm(normSeg, compSeg, kw));
+  });
+};
+
+export const resolveCleanApplianceLabel = (rawName: string): string => {
+  const norm = normalizeSearchText(rawName);
+  const comp = compactText(rawName);
+  for (const profile of APPLIANCE_PROFILES) {
+    const excluded = profile.excludeKeywords.some((ex) => hasBoundaryTerm(norm, comp, ex));
+    if (excluded) continue;
+    if (
+      profile.dominantKeywords.some(
+        (kw) => hasBoundaryTerm(norm, comp, kw) || (kw.length >= 5 && norm.includes(kw))
+      ) ||
+      profile.nameKeywords.some((kw) => hasBoundaryTerm(norm, comp, kw))
+    ) {
+      return profile.canonical;
+    }
+  }
+  if (rawName.includes("/")) {
+    return rawName.split("/")[0].trim();
+  }
+  return rawName;
+};
+
 /**
- * Matches a dominant appliance prediction against the user's registered devices.
+ * Scores how well a predicted dominant appliance matches a user's registered device.
+ * Checks normalized exact names, word boundaries, compound forms, synonyms, brands,
+ * category tags, single-character typos, and wattage proximity. Returns 0 for no match.
+ */
+export const scoreDeviceMatch = (
+  dominantApp: string,
+  deviceName: string,
+  deviceCategory: string | null,
+  ratedWatts?: number,
+  liveWatts?: number
+): number => {
+  const normName = normalizeSearchText(deviceName);
+  const compName = compactText(deviceName);
+  if (!normName || !dominantApp) return 0;
+
+  const normCat = normalizeSearchText(deviceCategory ?? "");
+  const compCat = compactText(deviceCategory ?? "");
+  const nameTokens = normName.split(" ").filter((t) => t.length >= 2);
+
+  const segments = dominantApp
+    .split("/")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (segments.length === 0) segments.push(dominantApp);
+
+  let bestScore = 0;
+  let matchedTypicalWatts = 0;
+
+  for (const segment of segments) {
+    const normSeg = normalizeSearchText(segment);
+    const compSeg = compactText(segment);
+    if (!normSeg) continue;
+
+    let segScore = 0;
+
+    // 1. Direct exact / word-boundary match between prediction segment and device name
+    if (normName === normSeg || compName === compSeg) {
+      segScore = Math.max(segScore, 100);
+    } else if (
+      hasBoundaryTerm(normName, compName, normSeg) ||
+      (normName.length >= 3 && hasBoundaryTerm(normSeg, compSeg, normName))
+    ) {
+      segScore = Math.max(segScore, 85);
+    }
+
+    // 2. Profile-based comprehensive search strings & synonyms
+    const matchingProfiles = findProfilesForSegment(segment);
+    for (const profile of matchingProfiles) {
+      const isExcluded = profile.excludeKeywords.some((ex) =>
+        hasBoundaryTerm(normName, compName, ex)
+      );
+      if (isExcluded) continue;
+
+      let profileScore = 0;
+
+      for (const kw of profile.nameKeywords) {
+        if (hasBoundaryTerm(normName, compName, kw)) {
+          profileScore = Math.max(profileScore, kw.length >= 5 ? 82 : 75);
+        }
+      }
+
+      if (profileScore === 0) {
+        for (const token of nameTokens) {
+          if (token.length < 5) continue;
+          if (
+            profile.nameKeywords.some(
+              (kw) => !kw.includes(" ") && kw.length >= 5 && editDistanceAtMostOne(token, kw)
+            )
+          ) {
+            profileScore = Math.max(profileScore, 60);
+            break;
+          }
+        }
+      }
+
+      if (profileScore === 0 && normCat) {
+        const catMatch =
+          profile.categoryKeywords.some((kw) => hasBoundaryTerm(normCat, compCat, kw)) ||
+          profile.nameKeywords.some((kw) => hasBoundaryTerm(normCat, compCat, kw));
+        if (catMatch) {
+          profileScore = 45;
+        }
+      }
+
+      if (profileScore > segScore) {
+        segScore = profileScore;
+        matchedTypicalWatts = profile.typicalWatts;
+      }
+    }
+
+    // 3. Fallback token / typo / category matching for custom appliance names
+    if (segScore === 0 && matchingProfiles.length === 0) {
+      const segTokens = normSeg.split(" ").filter((t) => t.length >= 4);
+      const tokenMatch = segTokens.some((st) =>
+        nameTokens.some(
+          (nt) => nt === st || (nt.length >= 5 && st.length >= 5 && editDistanceAtMostOne(nt, st))
+        )
+      );
+      if (tokenMatch) {
+        segScore = 55;
+      } else if (normCat && hasBoundaryTerm(normCat, compCat, normSeg)) {
+        segScore = 45;
+      }
+    }
+
+    if (segScore > bestScore) {
+      bestScore = segScore;
+    }
+  }
+
+  if (bestScore === 0) return 0;
+
+  // Tie-break multiple matching devices by closeness to live wattage
+  if (liveWatts !== undefined && liveWatts >= 5.0) {
+    const refWatts =
+      typeof ratedWatts === "number" && ratedWatts > 0 ? ratedWatts : matchedTypicalWatts;
+    if (refWatts > 0) {
+      const ratio = Math.abs(liveWatts - refWatts) / Math.max(liveWatts, refWatts);
+      const proximityBonus = Math.round((1 - Math.min(1, ratio)) * 20);
+      bestScore += proximityBonus;
+    }
+  }
+
+  return bestScore;
+};
+
+/**
+ * Matches a dominant appliance prediction against a user's registered device.
  */
 export const matchesAppliance = (
   dominantApp: string,
   deviceName: string,
   deviceCategory: string | null
-): boolean => {
-  const domLower = dominantApp.toLowerCase();
-  const nameLower = deviceName.toLowerCase();
-  const catLower = (deviceCategory ?? "").toLowerCase();
+): boolean => scoreDeviceMatch(dominantApp, deviceName, deviceCategory) > 0;
 
-  // 1. Direct substring match
-  if (nameLower.includes(domLower) || domLower.includes(nameLower)) return true;
+/**
+ * Selects the highest-scoring device owned by the user for a given prediction.
+ */
+export const findBestMatchingDevice = <T extends UserDeviceCandidate>(
+  dominantApp: string,
+  devices: readonly T[],
+  liveWatts?: number
+): T | null => {
+  let bestDevice: T | null = null;
+  let bestScore = 0;
 
-  // 2. Air Conditioner / AC
-  if (domLower.includes("air") || domLower.includes("conditioner")) {
-    if (
-      (nameLower.includes("air") ||
-        nameLower.includes("aircon") ||
-        nameLower.includes("ac") ||
-        catLower.includes("cool")) &&
-      !nameLower.includes("fan")
-    ) {
-      return true;
+  for (const device of devices) {
+    const score = scoreDeviceMatch(
+      dominantApp,
+      device.name,
+      device.category,
+      device.ratedWatts,
+      liveWatts
+    );
+    if (score > bestScore) {
+      bestScore = score;
+      bestDevice = device;
     }
   }
 
-  // 3. Refrigerator / Fridge
-  if (domLower.includes("refrigerator") || domLower.includes("fridge")) {
-    if (
-      nameLower.includes("refrigerator") ||
-      nameLower.includes("fridge") ||
-      catLower.includes("refrigerat")
-    ) {
-      return true;
-    }
-  }
-
-  // 4. Light Bulb / Lighting
-  if (domLower.includes("light") || domLower.includes("bulb")) {
-    const isPhoneTarget =
-      nameLower.includes("phone") ||
-      nameLower.includes("charger") ||
-      nameLower.includes("cell");
-    if (
-      !isPhoneTarget &&
-      (nameLower.includes("light") ||
-        nameLower.includes("bulb") ||
-        nameLower.includes("lamp") ||
-        nameLower.includes("chandelier") ||
-        catLower.includes("light"))
-    ) {
-      return true;
-    }
-  }
-
-  // 5. Cellphone / Charging / Electronics
-  if (
-    domLower.includes("phone") ||
-    domLower.includes("cell") ||
-    domLower.includes("charg") ||
-    domLower.includes("samsung") ||
-    domLower.includes("small electronics")
-  ) {
-    const isLightTarget =
-      nameLower.includes("light") ||
-      nameLower.includes("bulb") ||
-      catLower.includes("light");
-    if (
-      !isLightTarget &&
-      (nameLower.includes("phone") ||
-        nameLower.includes("cell") ||
-        nameLower.includes("charg") ||
-        nameLower.includes("samsung") ||
-        catLower.includes("charger") ||
-        catLower.includes("phone") ||
-        catLower.includes("electronics"))
-    ) {
-      return true;
-    }
-  }
-
-  // 6. Electric Kettle / Heating
-  if (domLower.includes("kettle")) {
-    if (
-      nameLower.includes("kettle") ||
-      nameLower.includes("boiler") ||
-      nameLower.includes("tea") ||
-      nameLower.includes("pot") ||
-      (nameLower.includes("kitchen") && !nameLower.includes("fridge")) ||
-      catLower.includes("kitchen")
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+  return bestDevice;
 };
 
 /**
- * Resolves the ML prediction to either a registered user device or tags it
- * as an "Unregistered Load" in PostgreSQL. Also manages alert triggering.
+ * Resolves the ML prediction to an existing device associated with the user
+ * (activating and monitoring it if found). Never auto-creates new device rows:
+ * unmatched loads remain whole-home (deviceId = null) and emit an alert.
  */
 export const matchOrTagDevice = async (
   userId: number,
@@ -261,33 +571,46 @@ export const matchOrTagDevice = async (
     return null;
   }
 
-  // 2. Retrieve user's registered devices
-  const userDevices = await prisma.device.findMany({
+  // 2. Retrieve ALL devices associated with the user first (including disabled/OFF ones)
+  const userDevices = (await prisma.device.findMany({
     where: {
       userId,
-      enabled: true,
-      name: { not: "Unregistered Load" }, // exclude the system-generated placeholder
+      name: { not: "Unregistered Load" },
     },
-  });
+  })) as UserDeviceCandidate[];
 
-  // 3. Search for a registered device matching the ML predicted appliance
-  const matched = userDevices.find((d) =>
-    matchesAppliance(prediction.dominant_appliance, d.name, d.category)
-  );
+  // 3. Prioritize disambiguated NILM step match when available, then cluster dominant_appliance
+  let matched: UserDeviceCandidate | null = null;
+  if (prediction.nilm_event?.is_match && prediction.nilm_event.dominant_appliance) {
+    matched = findBestMatchingDevice(prediction.nilm_event.dominant_appliance, userDevices, watts);
+  }
+  if (!matched) {
+    matched = findBestMatchingDevice(prediction.dominant_appliance, userDevices, watts);
+  }
 
-  if (matched && !prediction.is_anomaly) {
-    // Matched a registered device! Update its status based on transition
+  if (matched) {
     const isTurnOff = prediction.nilm_event?.transition === "OFF";
     const targetStatus = isTurnOff ? DeviceStatus.IDLE : DeviceStatus.ACTIVE;
 
+    const updateData: { status?: DeviceStatus; enabled?: boolean; ratedWatts?: number } = {};
     if (matched.status !== targetStatus) {
+      updateData.status = targetStatus;
+    }
+    if (!isTurnOff && matched.enabled === false) {
+      updateData.enabled = true;
+    }
+    if (!isTurnOff && typeof matched.ratedWatts === "number" && matched.ratedWatts <= 0) {
+      updateData.ratedWatts = Math.round(watts);
+    }
+
+    if (Object.keys(updateData).length > 0) {
       await prisma.device.update({
         where: { id: matched.id },
-        data: { status: targetStatus },
+        data: updateData,
       });
     }
 
-    // Set any placeholder Unregistered Load to IDLE since the active load is now accounted for
+    // Set any legacy Unregistered Load placeholder to IDLE since this load is accounted for
     if (!isTurnOff && typeof prisma.device.updateMany === "function") {
       await prisma.device.updateMany({
         where: {
@@ -299,87 +622,51 @@ export const matchOrTagDevice = async (
       });
     }
 
-    // Resolve clean dominant appliance label for user UI
-    let cleanDominant = prediction.dominant_appliance;
-    const catLower = (matched.category ?? "").toLowerCase();
-    const nameLower = matched.name.toLowerCase();
-    if (
-      cleanDominant === "Phone Charger" ||
-      catLower.includes("charg") ||
-      catLower.includes("phone") ||
-      nameLower.includes("phone")
-    ) {
-      cleanDominant = "Phone Charger";
-    } else if (
-      cleanDominant === "Light Bulb" ||
-      catLower.includes("light") ||
-      nameLower.includes("light") ||
-      nameLower.includes("bulb")
-    ) {
-      cleanDominant = "Light Bulb";
-    } else if (catLower.includes("cool") || nameLower.includes("air") || nameLower.includes("ac")) {
-      cleanDominant = "Air Conditioner";
-    } else if (catLower.includes("refrigerat") || nameLower.includes("fridge")) {
-      cleanDominant = "Refrigerator";
-    } else if (catLower.includes("kettle") || nameLower.includes("kettle") || nameLower.includes("kitchen")) {
-      cleanDominant = "Electric Kettle";
+    // Resolve clean dominant appliance label for UI display
+    const labelFromDevice = resolveCleanApplianceLabel(matched.name);
+    const labelFromCategory = matched.category ? resolveCleanApplianceLabel(matched.category) : "";
+    const labelFromPrediction = resolveCleanApplianceLabel(prediction.dominant_appliance);
+    const cleanDominant =
+      APPLIANCE_PROFILES.some((p) => p.canonical === labelFromDevice)
+        ? labelFromDevice
+        : APPLIANCE_PROFILES.some((p) => p.canonical === labelFromCategory)
+          ? labelFromCategory
+          : labelFromPrediction;
+
+    if (prediction.is_anomaly) {
+      const nowMs = Date.now();
+      if (forceAlert || nowMs - lastUnregisteredAlertAt >= UNREGISTERED_ALERT_COOLDOWN_MS) {
+        lastUnregisteredAlertAt = nowMs;
+        try {
+          await createAlert(userId, {
+            deviceId: matched.id,
+            type: "critical",
+            title: "Electrical Anomaly Detected",
+            description: `Anomaly detected on ${matched.name}: ${prediction.interpretation} (${Math.round(watts)} W). Distance (${prediction.nearest_distance}) exceeds threshold (${prediction.distance_threshold}).`,
+            recommendation:
+              "Inspect connected circuits immediately for faults, severe inrush, or equipment malfunction.",
+            value: Math.round(watts),
+          });
+        } catch (err) {
+          console.error("ML service: failed to create matched device anomaly alert:", err);
+        }
+      }
     }
 
     return {
       deviceId: matched.id,
       deviceName: matched.name,
       isUnregistered: false,
-      isAnomaly: false,
+      isAnomaly: prediction.is_anomaly,
       interpretation: prediction.interpretation,
       dominantAppliance: cleanDominant,
     };
   }
 
-  // 4. Load is either an Anomaly or does NOT match any registered device -> UNREGISTERED LOAD
-  let unregisteredDevice = await prisma.device.findFirst({
-    where: {
-      userId,
-      name: "Unregistered Load",
-    },
-  });
+  // 4. No matching user device exists: NEVER auto-create a device instance.
+  // Keep readings at whole-home level (deviceId: null) and notify the user via alert.
+  const cleanUnregisteredDominant = resolveCleanApplianceLabel(prediction.dominant_appliance);
 
-  if (!unregisteredDevice) {
-    unregisteredDevice = await prisma.device.create({
-      data: {
-        userId,
-        name: "Unregistered Load",
-        category: "Unregistered",
-        ratedWatts: Math.round(watts),
-        status: DeviceStatus.ACTIVE,
-        enabled: true,
-      },
-    });
-  } else if (unregisteredDevice.status !== DeviceStatus.ACTIVE) {
-    await prisma.device.update({
-      where: { id: unregisteredDevice.id },
-      data: {
-        status: DeviceStatus.ACTIVE,
-        ratedWatts: Math.round(watts),
-      },
-    });
-  }
-
-  // Resolve clean dominant appliance label for unregistered load UI prompt and alerts
-  let cleanUnregisteredDominant = prediction.dominant_appliance;
-  const domLower = prediction.dominant_appliance.toLowerCase();
-  if (domLower.includes("light") || domLower.includes("bulb")) {
-    cleanUnregisteredDominant = "Light Bulb";
-  } else if (domLower.includes("kettle")) {
-    cleanUnregisteredDominant = "Electric Kettle";
-  } else if (domLower.includes("air") || domLower.includes("condition")) {
-    cleanUnregisteredDominant = "Air Conditioner";
-  } else if (domLower.includes("refrigerat") || domLower.includes("fridge")) {
-    cleanUnregisteredDominant = "Refrigerator";
-  } else if (cleanUnregisteredDominant.includes("/")) {
-    cleanUnregisteredDominant = cleanUnregisteredDominant.split("/")[0].trim();
-  }
-
-  // 5. Trigger alert on cooldown or when newly active load is detected
   const nowMs = Date.now();
   if (forceAlert || nowMs - lastUnregisteredAlertAt >= UNREGISTERED_ALERT_COOLDOWN_MS) {
     lastUnregisteredAlertAt = nowMs;
@@ -403,8 +690,8 @@ export const matchOrTagDevice = async (
   }
 
   return {
-    deviceId: unregisteredDevice.id,
-    deviceName: unregisteredDevice.name,
+    deviceId: null,
+    deviceName: cleanUnregisteredDominant,
     isUnregistered: true,
     isAnomaly: prediction.is_anomaly,
     interpretation: prediction.interpretation,

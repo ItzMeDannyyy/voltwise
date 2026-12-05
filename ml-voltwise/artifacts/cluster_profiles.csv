@@ -1,4 +1,4 @@
 cluster,voltage_mean,current_mean,current_max,power_mean,power_max,power_min,power_std,energy_delta_wh,frequency_mean,power_factor_mean,anomaly_distance,count,dominant_appliance,interpretation
-0,237.23,0.09,0.11,18.12,23.48,16.8,1.81,0.15,59.89,0.79,1.76,810,Refrigerator / Small Electronics / Light Bulb,Low-Power Lighting / Electronics (Refrigerator / Small Electronics / Light Bulb)
-1,231.09,7.32,9.02,1676.16,2018.42,1443.24,216.13,13.62,60.0,0.99,6.76,13,Electric Kettle,High Resistive / Heating Load (Electric Kettle)
-2,237.65,3.01,3.11,613.29,632.76,594.21,17.18,5.07,59.95,0.86,1.16,107,Air Conditioner,High Continuous Load (Air Conditioner)
+0,238.12,0.12,0.14,22.03,26.33,20.85,1.5,0.12,59.88,0.74,1.73,1026,Refrigerator / Small Electronics / Laptop / Light Bulb,Computing / Laptop Load (Refrigerator / Small Electronics / Laptop / Light Bulb)
+1,231.09,7.32,9.02,1676.16,2018.42,1443.24,216.13,13.62,60.0,0.99,7.47,13,Electric Kettle,High Resistive / Heating Load (Electric Kettle)
+2,237.65,3.01,3.11,613.29,632.76,594.21,17.18,5.07,59.95,0.86,1.21,107,Air Conditioner,High Continuous Load (Air Conditioner)

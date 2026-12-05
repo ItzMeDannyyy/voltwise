@@ -55,8 +55,45 @@ describe("matchesAppliance fuzzy matching", () => {
       mlService.matchesAppliance("Cellphone SAMSUNG A14 5G 10watts", "Samsung Charger", null)
     ).toBe(true);
     expect(
+      mlService.matchesAppliance("Cellphone SAMSUNG A14 5G 10watts", "iPhone Fast Charger", null)
+    ).toBe(true);
+    expect(
+      mlService.matchesAppliance("Cellphone SAMSUNG A14 5G 10watts", "Powerbank", null)
+    ).toBe(true);
+    expect(
       mlService.matchesAppliance("Cellphone SAMSUNG A14 5G 10watts", "Aircon", "Cooling")
     ).toBe(false);
+    expect(
+      mlService.matchesAppliance("Cellphone SAMSUNG A14 5G 10watts", "Laptop Charger", null)
+    ).toBe(false);
+  });
+
+  it("matches comprehensive Laptop search strings and avoids false AC matches", () => {
+    expect(mlService.matchesAppliance("Laptop", "MacBook Pro", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Lenovo ThinkPad", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Dell XPS 15", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Work Notebook", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Asus ROG", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Study Computer", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Chromebook", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "My Lapotp", null)).toBe(true);
+    expect(mlService.matchesAppliance("Laptop", "Desk Rig", "Computing")).toBe(true);
+    expect(mlService.matchesAppliance("Air Conditioner", "MacBook Pro", null)).toBe(false);
+    expect(mlService.matchesAppliance("Light Bulb", "MacBook Pro", null)).toBe(false);
+  });
+
+  it("matches extended household synonyms and respects word boundaries", () => {
+    expect(mlService.matchesAppliance("Air Conditioner", "Split Type Daikin", null)).toBe(true);
+    expect(mlService.matchesAppliance("Air Conditioner", "Master Bed A/C", null)).toBe(true);
+    expect(mlService.matchesAppliance("Refrigerator", "Kitchen Ref", "Kitchen")).toBe(true);
+    expect(mlService.matchesAppliance("Refrigerator", "Condura Freezer", null)).toBe(true);
+    expect(mlService.matchesAppliance("Light Bulb", "Ceiling LED", null)).toBe(true);
+    expect(mlService.matchesAppliance("Light Bulb", "Sala Ilaw", null)).toBe(true);
+    expect(mlService.matchesAppliance("Electric Kettle", "Water Boiler", null)).toBe(true);
+    expect(mlService.matchesAppliance("Electric Kettle", "Coffee Maker", null)).toBe(true);
+    expect(mlService.matchesAppliance("Electric Kettle", "Kitchen Ref", "Kitchen")).toBe(false);
+    expect(mlService.matchesAppliance("Electric Fan", "Stand Fan", null)).toBe(true);
+    expect(mlService.matchesAppliance("Television", "Living Room Smart TV", null)).toBe(true);
   });
 });
 
@@ -65,7 +102,7 @@ describe("matchOrTagDevice", () => {
     jest.clearAllMocks();
   });
 
-  it("returns null for negligible standby power (< 3W) without anomaly", async () => {
+  it("returns null for negligible standby power (< 5W) without anomaly", async () => {
     const res = await mlService.matchOrTagDevice(
       1,
       {
@@ -114,23 +151,136 @@ describe("matchOrTagDevice", () => {
       where: { id: 10 },
       data: { status: "ACTIVE" },
     });
+    expect(prismaMock.device.create).not.toHaveBeenCalled();
   });
 
-  it("creates and tags Unregistered Load when no registered device matches", async () => {
+  it("checks disabled/OFF user devices and activates them when detected without creating a new device", async () => {
+    prismaMock.device.findMany.mockResolvedValue([
+      {
+        id: 25,
+        name: "MacBook Pro",
+        category: "Electronics",
+        status: "OFF",
+        enabled: false,
+        ratedWatts: 0,
+      },
+    ]);
+    prismaMock.device.update.mockResolvedValue({});
+
+    const res = await mlService.matchOrTagDevice(
+      1,
+      {
+        cluster: 0,
+        interpretation: "Laptop (NILM delta P vs delta Q Event)",
+        dominant_appliance: "Laptop",
+        nearest_distance: 0.3,
+        distance_threshold: 2.7,
+        is_anomaly: false,
+        alert_level: "normal",
+        message: "Normal",
+      },
+      64.0
+    );
+
+    expect(prismaMock.device.findMany).toHaveBeenCalledWith({
+      where: {
+        userId: 1,
+        name: { not: "Unregistered Load" },
+      },
+    });
+    expect(res).not.toBeNull();
+    expect(res?.deviceId).toBe(25);
+    expect(res?.deviceName).toBe("MacBook Pro");
+    expect(res?.isUnregistered).toBe(false);
+    expect(res?.dominantAppliance).toBe("Laptop");
+    expect(prismaMock.device.update).toHaveBeenCalledWith({
+      where: { id: 25 },
+      data: {
+        status: "ACTIVE",
+        enabled: true,
+        ratedWatts: 64,
+      },
+    });
+    expect(prismaMock.device.create).not.toHaveBeenCalled();
+  });
+
+  it("picks the closest matching user device on multi-appliance cluster labels", async () => {
+    prismaMock.device.findMany.mockResolvedValue([
+      { id: 31, name: "Desk LED Bulb", category: "Lighting", status: "IDLE", enabled: true, ratedWatts: 7 },
+      { id: 32, name: "Lenovo ThinkPad", category: "Electronics", status: "IDLE", enabled: true, ratedWatts: 65 },
+    ]);
+    prismaMock.device.update.mockResolvedValue({});
+
+    const res = await mlService.matchOrTagDevice(
+      1,
+      {
+        cluster: 0,
+        interpretation: "Computing / Laptop Load (Refrigerator / Small Electronics / Laptop / Light Bulb)",
+        dominant_appliance: "Refrigerator / Small Electronics / Laptop / Light Bulb",
+        nearest_distance: 0.9,
+        distance_threshold: 2.7,
+        is_anomaly: false,
+        alert_level: "normal",
+        message: "Normal",
+      },
+      64.0
+    );
+
+    expect(res?.deviceId).toBe(32);
+    expect(res?.deviceName).toBe("Lenovo ThinkPad");
+    expect(res?.isUnregistered).toBe(false);
+    expect(prismaMock.device.create).not.toHaveBeenCalled();
+  });
+
+  it("tags matched user device even on anomaly without creating a new device", async () => {
+    prismaMock.device.findMany.mockResolvedValue([
+      { id: 40, name: "ThinkPad", category: "Computing", status: "IDLE", enabled: true, ratedWatts: 65 },
+    ]);
+    prismaMock.device.update.mockResolvedValue({});
+    prismaMock.alert.create.mockResolvedValue({
+      id: 2,
+      type: "CRITICAL",
+      title: "Electrical Anomaly Detected",
+      description: "...",
+      read: false,
+      createdAt: new Date(),
+    });
+
+    const res = await mlService.matchOrTagDevice(
+      1,
+      {
+        cluster: 0,
+        interpretation: "Laptop",
+        dominant_appliance: "Laptop",
+        nearest_distance: 4.2,
+        distance_threshold: 2.7,
+        is_anomaly: true,
+        alert_level: "warning",
+        message: "Anomaly",
+      },
+      120.0,
+      true
+    );
+
+    expect(res?.deviceId).toBe(40);
+    expect(res?.isUnregistered).toBe(false);
+    expect(res?.isAnomaly).toBe(true);
+    expect(prismaMock.device.update).toHaveBeenCalledWith({
+      where: { id: 40 },
+      data: { status: "ACTIVE" },
+    });
+    expect(prismaMock.device.create).not.toHaveBeenCalled();
+    expect(prismaMock.alert.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("never creates a device instance when no user device matches", async () => {
     prismaMock.device.findMany.mockResolvedValue([
       { id: 10, name: "Master Bedroom Aircon", category: "Cooling", status: "IDLE" },
     ]);
-    prismaMock.device.findFirst.mockResolvedValue(null);
-    prismaMock.device.create.mockResolvedValue({
-      id: 99,
-      name: "Unregistered Load",
-      category: "Unregistered",
-      status: "ACTIVE",
-    });
     prismaMock.alert.create.mockResolvedValue({
       id: 1,
-      type: "WARNING",
-      title: "Unregistered Load Detected",
+      type: "INFO",
+      title: "Phone Charger Detected",
       description: "...",
       read: false,
       createdAt: new Date(),
@@ -148,20 +298,16 @@ describe("matchOrTagDevice", () => {
         alert_level: "normal",
         message: "Normal",
       },
-      8.5
+      8.5,
+      true
     );
 
     expect(res).not.toBeNull();
-    expect(res?.deviceId).toBe(99);
-    expect(res?.deviceName).toBe("Unregistered Load");
+    expect(res?.deviceId).toBeNull();
+    expect(res?.deviceName).toBe("Phone Charger");
+    expect(res?.dominantAppliance).toBe("Phone Charger");
     expect(res?.isUnregistered).toBe(true);
-    expect(prismaMock.device.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        userId: 1,
-        name: "Unregistered Load",
-        category: "Unregistered",
-        status: "ACTIVE",
-      }),
-    });
+    expect(prismaMock.device.create).not.toHaveBeenCalled();
+    expect(prismaMock.alert.create).toHaveBeenCalledTimes(1);
   });
 });
