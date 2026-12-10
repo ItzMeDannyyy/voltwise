@@ -77,6 +77,7 @@ const bool RELAY_ACTIVE_LOW = true;
 // Can be dynamically enabled/disabled and configured via MQTT topic voltwise/<uid>/safety/set.
 bool safetyCutoffEnabled = true;
 float maxAllowedPowerWatts = 3000.0;
+float maxAllowedHighPowerWatts = 5500.0;
 
 // Read sensor every 2 seconds
 const unsigned long SENSOR_READ_INTERVAL_MS = 2000;
@@ -241,7 +242,7 @@ bool readSensorWithRetries(PZEM004Tv30 &sensor, const char *label, PowerReadings
 PowerReadings combinePowerReadings(const PowerReadings &low, bool lowValid, const PowerReadings &high, bool highValid);
 bool readingsAreValid(PowerReadings readings);
 void printReadings(const char *label, PowerReadings readings);
-void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid);
+void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid, const PowerReadings &highReadings, bool highValid);
 void printDiagnostics(const char *label, PZEM004Tv30 &sensor, PowerReadings readings);
 
 void updateShutdownCountdown(PowerReadings readings);
@@ -265,10 +266,12 @@ void publishCountdownState();
 bool relaysAreOn = false;
 bool highLineOn = false;
 bool lowLineOn = false;
-const char *relayReason = "boot"; // "boot" | "remote" | "overpower" | "low_overpower" | "countdown"
+const char *relayReason = "boot"; // "boot" | "remote" | "overpower" | "low_overpower" | "high_overpower" | "countdown"
 
 // Latched when Low Load PZEM reaches >= maxAllowedPowerWatts; cuts ONLY Low Load (Pin 25)
 bool lowLineOverpowerLatched = false;
+// Latched when High Load PZEM reaches >= maxAllowedHighPowerWatts; cuts ONLY High Load (Pin 26)
+bool highLineOverpowerLatched = false;
 
 // Staggered power-up state for High Load Line (Pin 26)
 bool highLinePendingOn = false;
@@ -402,6 +405,9 @@ void setup()
   Serial.print  ("Low Load Cutoff: ");
   Serial.print  (maxAllowedPowerWatts, 0);
   Serial.println(" W (cuts Pin 25 only)");
+  Serial.print  ("High Load Cutoff: ");
+  Serial.print  (maxAllowedHighPowerWatts, 0);
+  Serial.println(" W (cuts Pin 26 only)");
   Serial.print  ("Smart Hybrid Active: Relays held OFF. Waiting up to ");
   Serial.print  (NETWORK_CONNECT_TIMEOUT_SEC);
   Serial.println("s for Wi-Fi before autonomous power-up.");
@@ -525,8 +531,8 @@ void loop()
     // Always publish telemetry (zeros if no AC input on USB bench) so backend & app stay LIVE.
     publishTelemetry(latestReadings, latestLowReadings, latestLowValid, latestHighReadings, latestHighValid);
 
-    // Overload safety monitors ONLY the Low Load PZEM and trips ONLY Pin 25.
-    handlePowerSafety(latestLowReadings, latestLowValid);
+    // Selective overload safety monitors both Low Load (Pin 25) and High Load (Pin 26) independently.
+    handlePowerSafety(latestLowReadings, latestLowValid, latestHighReadings, latestHighValid);
 
     if (latestReadingsValid)
     {
@@ -1028,22 +1034,21 @@ void printDiagnostics(const char *label, PZEM004Tv30 &sensor, PowerReadings read
 // Safety / Control Logic
 // =========================
 
-void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid)
+void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid, const PowerReadings &highReadings, bool highValid)
 {
-  static int overpowerConsecutiveReads = 0;
+  static int lowOverpowerConsecutiveReads = 0;
+  static int highOverpowerConsecutiveReads = 0;
 
-  // If safety cutoff is disabled, Low Load PZEM is unreadable, or Low Load relay is already OFF, reset counter.
+  // 1. Low Load Line (Pin 25 / PZEM #1)
   if (!safetyCutoffEnabled || !lowValid || !lowLineOn)
   {
-    overpowerConsecutiveReads = 0;
-    return;
+    lowOverpowerConsecutiveReads = 0;
   }
-
-  if (lowReadings.power >= maxAllowedPowerWatts)
+  else if (lowReadings.power >= maxAllowedPowerWatts)
   {
-    overpowerConsecutiveReads++;
+    lowOverpowerConsecutiveReads++;
     // Inrush surge tolerance: require 2 consecutive reads (> 2-4 seconds) to trigger cutoff
-    if (overpowerConsecutiveReads >= 2)
+    if (lowOverpowerConsecutiveReads >= 2)
     {
       Serial.println("WARNING: Low Load power sustained at/above threshold!");
       Serial.print("  Low Load Power: ");
@@ -1055,13 +1060,43 @@ void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid)
 
       // Latch ONLY the Low Load line; a remote low:ON or all:ON command clears this latch.
       lowLineOverpowerLatched = true;
-      overpowerConsecutiveReads = 0;
+      lowOverpowerConsecutiveReads = 0;
       applyLineRelay("low", false, "low_overpower");
     }
   }
   else
   {
-    overpowerConsecutiveReads = 0;
+    lowOverpowerConsecutiveReads = 0;
+  }
+
+  // 2. High Load Line (Pin 26 / PZEM #2)
+  if (!safetyCutoffEnabled || !highValid || !highLineOn)
+  {
+    highOverpowerConsecutiveReads = 0;
+  }
+  else if (highReadings.power >= maxAllowedHighPowerWatts)
+  {
+    highOverpowerConsecutiveReads++;
+    // Inrush surge tolerance: require 2 consecutive reads (> 2-4 seconds) to trigger cutoff
+    if (highOverpowerConsecutiveReads >= 2)
+    {
+      Serial.println("WARNING: High Load power sustained at/above threshold!");
+      Serial.print("  High Load Power: ");
+      Serial.print(highReadings.power);
+      Serial.print(" W >= ");
+      Serial.print(maxAllowedHighPowerWatts);
+      Serial.println(" W");
+      Serial.println("Turning ONLY High Load Line (Pin 26) OFF. Low Load Line (Pin 25) remains ON.");
+
+      // Latch ONLY the High Load line; a remote high:ON or all:ON command clears this latch.
+      highLineOverpowerLatched = true;
+      highOverpowerConsecutiveReads = 0;
+      applyLineRelay("high", false, "high_overpower");
+    }
+  }
+  else
+  {
+    highOverpowerConsecutiveReads = 0;
   }
 }
 
@@ -1599,6 +1634,10 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
       {
         maxAllowedPowerWatts = doc["thresholdWatts"].as<float>();
       }
+      if (doc["highThresholdWatts"].is<float>())
+      {
+        maxAllowedHighPowerWatts = doc["highThresholdWatts"].as<float>();
+      }
       if (doc["countdownEnabled"].is<bool>())
       {
         shutdownCountdownEnabled = doc["countdownEnabled"].as<bool>();
@@ -1616,8 +1655,10 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
       Serial.println("==================================================");
       Serial.print(" [MQTT] Safety Cutoff Config Updated: ");
       Serial.println(safetyCutoffEnabled ? "ENABLED" : "DISABLED");
-      Serial.print("  Threshold Watts: ");
+      Serial.print("  Low Load Threshold Watts:  ");
       Serial.println(maxAllowedPowerWatts);
+      Serial.print("  High Load Threshold Watts: ");
+      Serial.println(maxAllowedHighPowerWatts);
       Serial.println("==================================================");
 
       publishSafetyState();
@@ -1663,6 +1704,10 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
     if (strcmp(line, "low") == 0 || strcmp(line, "all") == 0)
     {
       lowLineOverpowerLatched = false;
+    }
+    if (strcmp(line, "high") == 0 || strcmp(line, "all") == 0)
+    {
+      highLineOverpowerLatched = false;
     }
   }
   else if (strcmp(line, "all") == 0)
@@ -1769,9 +1814,10 @@ void publishRelayState()
   doc["staggering"] = highLinePendingOn;
   doc["staggerSeconds"] = INTERVAL_TIME;
   doc["lowOverpowerLatched"] = lowLineOverpowerLatched;
+  doc["highOverpowerLatched"] = highLineOverpowerLatched;
   doc["reason"] = relayReason;
 
-  char buffer[224];
+  char buffer[256];
   size_t length = serializeJson(doc, buffer, sizeof(buffer));
 
   // Retained: subscribers get the current relay state immediately on connect.
@@ -1791,8 +1837,9 @@ void publishSafetyState()
   JsonDocument doc;
   doc["enabled"] = safetyCutoffEnabled;
   doc["thresholdWatts"] = maxAllowedPowerWatts;
+  doc["highThresholdWatts"] = maxAllowedHighPowerWatts;
 
-  char buffer[128];
+  char buffer[160];
   size_t length = serializeJson(doc, buffer, sizeof(buffer));
 
   // Retained: subscribers get the safety cutoff state immediately on connect.
@@ -2113,6 +2160,7 @@ void updateOledDisplay()
   static bool prevLowLine = false;
   static bool prevLowTripped = false;
   static bool prevHighLine = false;
+  static bool prevHighTripped = false;
   static int prevNetState = -1;
   static String prevWifiBanner = "";
 
@@ -2158,6 +2206,7 @@ void updateOledDisplay()
     prevLowLine = !lowLineOn;
     prevLowTripped = !lowLineOverpowerLatched;
     prevHighLine = !highLineOn;
+    prevHighTripped = !highLineOverpowerLatched;
     prevNetState = -1;
     prevWifiBanner = "";
   }
@@ -2383,9 +2432,11 @@ void updateOledDisplay()
   }
 
   // Update 2nd Line (HIGH LOAD - Pin 26 / PZEM #2) card only when state changes
-  if (highLineOn != prevHighLine)
+  bool highTripped = !highLineOn && highLineOverpowerLatched;
+  if (highLineOn != prevHighLine || highTripped != prevHighTripped)
   {
     prevHighLine = highLineOn;
+    prevHighTripped = highTripped;
     if (highLineOn)
     {
       tft.fillRoundRect(164, 173, 148, 62, 8, COLOR_GREEN);
@@ -2408,7 +2459,7 @@ void updateOledDisplay()
       tft.print("OFF");
       tft.setTextSize(1);
       tft.setCursor(172, 216);
-      tft.print("CIRCUIT OFF");
+      tft.print(highTripped ? "OVERLOAD TRIP" : "CIRCUIT OFF");
     }
   }
 

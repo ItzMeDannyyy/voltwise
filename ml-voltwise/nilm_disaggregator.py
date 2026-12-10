@@ -40,6 +40,8 @@ def normalize_appliance_name(raw_name: str) -> str:
         return "Rice Cooker"
     elif any(k in n for k in ("fan", "blower", "bentilador")):
         return "Electric Fan"
+    elif any(k in n for k in ("smart tv", "television")) or bool(re.search(r"\btv\b", n)):
+        return "Smart TV"
     elif "kettle" in n:
         return "Electric Kettle"
     return raw_name.title()
@@ -113,8 +115,8 @@ def extract_nilm_centroids(
         if active.empty:
             continue
 
-        # Simple ON/OFF loads use K=1; cycling compressors or multi-speed loads use K=2
-        n_states = 2 if app_name in ("Refrigerator", "Laptop") else 1
+        # Simple ON/OFF loads use K=1; cycling compressors or multi-speed/multi-mode loads use K=2
+        n_states = 2 if app_name in ("Refrigerator", "Laptop", "Smart TV") else 1
 
         if n_states > 1 and len(active) >= 30:
             km = KMeans(n_clusters=n_states, random_state=42, n_init="auto")

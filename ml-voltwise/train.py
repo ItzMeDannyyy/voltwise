@@ -94,6 +94,8 @@ def auto_label_cluster(row: pd.Series, dominant_appliance: Optional[str] = None)
             return f"Computing / Laptop Load{app_tag}"
         if "fan" in app_lower:
             return f"Ventilation / Fan Load{app_tag}"
+        if "tv" in app_lower or "television" in app_lower:
+            return f"Entertainment / Smart TV Load{app_tag}"
         return f"Low Load / Cycling{app_tag}"
     elif power > 3:
         if "light" in app_lower and ("small" in app_lower or "electron" in app_lower or "cell" in app_lower or "phone" in app_lower or "laptop" in app_lower):
@@ -215,6 +217,8 @@ def train(
                             clean_names.append("Rice Cooker")
                         elif "fan" in n_lower:
                             clean_names.append("Electric Fan")
+                        elif "tv" in n_lower or "television" in n_lower:
+                            clean_names.append("Smart TV")
                         elif "kettle" in n_lower:
                             clean_names.append("Electric Kettle")
                         else:
@@ -240,6 +244,8 @@ def train(
                         dominant_apps[c] = "Rice Cooker"
                     elif "fan" in n_lower:
                         dominant_apps[c] = "Electric Fan"
+                    elif "tv" in n_lower or "television" in n_lower:
+                        dominant_apps[c] = "Smart TV"
                     elif "kettle" in n_lower:
                         dominant_apps[c] = "Electric Kettle"
                     else:

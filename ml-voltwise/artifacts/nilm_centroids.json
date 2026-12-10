@@ -138,5 +138,33 @@
     "std_q": 0.0,
     "tolerance_radius": 15.0,
     "sample_count": 560
+  },
+  {
+    "id": "smart_tv_mode_1",
+    "appliance": "Smart TV (Mode 1)",
+    "category": "Smart TV",
+    "mu_p": 35.79,
+    "mu_q": 26.95,
+    "mu_i": 0.192,
+    "mu_v": 233.6,
+    "mu_pf": 0.8,
+    "std_p": 2.36,
+    "std_q": 1.03,
+    "tolerance_radius": 10.0,
+    "sample_count": 4778
+  },
+  {
+    "id": "smart_tv_mode_2",
+    "appliance": "Smart TV (Mode 2)",
+    "category": "Smart TV",
+    "mu_p": 105.58,
+    "mu_q": 42.35,
+    "mu_i": 0.485,
+    "mu_v": 234.5,
+    "mu_pf": 0.93,
+    "std_p": 6.97,
+    "std_q": 1.54,
+    "tolerance_radius": 17.85,
+    "sample_count": 647
   }
 ]

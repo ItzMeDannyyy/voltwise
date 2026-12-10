@@ -1,346 +1,243 @@
 {
-  "evaluated_at": "2026-12-10T03:27:19.498479+00:00",
+  "evaluated_at": "2026-12-10T08:17:04.493282+00:00",
   "kmeans": {
-    "n_samples": 1314,
-    "n_clusters": 7,
+    "n_samples": 1696,
+    "n_clusters": 2,
     "window_seconds": 30,
-    "trained_at": "2026-12-10T03:27:07.061350+00:00",
+    "trained_at": "2026-12-10T08:16:49.102129+00:00",
     "internal_metrics": {
-      "silhouette_score": 0.4564,
-      "davies_bouldin_score": 0.6871,
-      "calinski_harabasz_score": 1012.1079,
-      "inertia": 2327.2088,
-      "n_iter": 5
+      "silhouette_score": 0.6673,
+      "davies_bouldin_score": 0.7666,
+      "calinski_harabasz_score": 1277.2997,
+      "inertia": 9669.2502,
+      "n_iter": 3
     },
     "k_sweep": [
       {
         "k": 2,
-        "silhouette_score": 0.3193,
-        "davies_bouldin_score": 1.3914,
-        "calinski_harabasz_score": 350.0654,
-        "inertia": 10372.4436
+        "silhouette_score": 0.6673,
+        "davies_bouldin_score": 0.7666,
+        "calinski_harabasz_score": 1277.2997,
+        "inertia": 9669.2502
       },
       {
         "k": 3,
-        "silhouette_score": 0.4358,
-        "davies_bouldin_score": 0.9023,
-        "calinski_harabasz_score": 852.3904,
-        "inertia": 5712.1327
+        "silhouette_score": 0.4346,
+        "davies_bouldin_score": 0.8827,
+        "calinski_harabasz_score": 1110.9299,
+        "inertia": 7334.4338
       },
       {
         "k": 4,
-        "silhouette_score": 0.4243,
-        "davies_bouldin_score": 0.7519,
-        "calinski_harabasz_score": 665.9101,
-        "inertia": 5203.9915
+        "silhouette_score": 0.4071,
+        "davies_bouldin_score": 0.834,
+        "calinski_harabasz_score": 889.3175,
+        "inertia": 6581.7964
       },
       {
         "k": 5,
-        "silhouette_score": 0.433,
-        "davies_bouldin_score": 0.6952,
-        "calinski_harabasz_score": 748.4179,
-        "inertia": 3997.5768
+        "silhouette_score": 0.4146,
+        "davies_bouldin_score": 0.7516,
+        "calinski_harabasz_score": 1001.7921,
+        "inertia": 5033.0841
       },
       {
         "k": 6,
-        "silhouette_score": 0.4398,
-        "davies_bouldin_score": 0.7709,
-        "calinski_harabasz_score": 704.7868,
-        "inertia": 3556.9857
+        "silhouette_score": 0.3768,
+        "davies_bouldin_score": 0.923,
+        "calinski_harabasz_score": 833.737,
+        "inertia": 4892.3001
       },
       {
         "k": 7,
-        "silhouette_score": 0.4564,
-        "davies_bouldin_score": 0.6871,
-        "calinski_harabasz_score": 1012.1079,
-        "inertia": 2327.2088
+        "silhouette_score": 0.3898,
+        "davies_bouldin_score": 0.8163,
+        "calinski_harabasz_score": 1146.7116,
+        "inertia": 3342.8158
       },
       {
         "k": 8,
-        "silhouette_score": 0.4494,
-        "davies_bouldin_score": 0.6631,
-        "calinski_harabasz_score": 1055.8229,
-        "inertia": 1973.2497
+        "silhouette_score": 0.4212,
+        "davies_bouldin_score": 0.8496,
+        "calinski_harabasz_score": 1283.0444,
+        "inertia": 2683.2548
       }
     ],
     "per_cluster": [
       {
         "cluster": 0,
-        "count": 451,
-        "silhouette_mean": 0.4121,
-        "silhouette_min": -0.0018,
-        "distance_mean": 0.8972,
-        "distance_max": 3.5156,
-        "anomaly_count": 12,
-        "anomaly_rate": 0.0266,
-        "dominant_appliance": "Small Electronics / Laptop / Light Bulb"
+        "count": 1528,
+        "silhouette_mean": 0.7022,
+        "silhouette_min": 0.1527,
+        "distance_mean": 1.7281,
+        "distance_max": 6.6379,
+        "anomaly_count": 24,
+        "anomaly_rate": 0.0157,
+        "dominant_appliance": "Refrigerator / Smart TV / Small Electronics"
       },
       {
         "cluster": 1,
-        "count": 236,
-        "silhouette_mean": 0.4311,
-        "silhouette_min": -0.0018,
-        "distance_mean": 0.8696,
-        "distance_max": 5.2082,
-        "anomaly_count": 5,
-        "anomaly_rate": 0.0212,
-        "dominant_appliance": "Refrigerator / Electric Fan"
-      },
-      {
-        "cluster": 2,
-        "count": 153,
-        "silhouette_mean": 0.4713,
-        "silhouette_min": -0.031,
-        "distance_mean": 2.1304,
-        "distance_max": 7.148,
-        "anomaly_count": 37,
-        "anomaly_rate": 0.2418,
+        "count": 168,
+        "silhouette_mean": 0.3496,
+        "silhouette_min": -0.1292,
+        "distance_mean": 3.5925,
+        "distance_max": 26.789,
+        "anomaly_count": 61,
+        "anomaly_rate": 0.3631,
         "dominant_appliance": "Air Conditioner / Rice Cooker"
-      },
-      {
-        "cluster": 3,
-        "count": 267,
-        "silhouette_mean": 0.5474,
-        "silhouette_min": 0.0243,
-        "distance_mean": 0.7022,
-        "distance_max": 6.4903,
-        "anomaly_count": 4,
-        "anomaly_rate": 0.015,
-        "dominant_appliance": "Refrigerator / Electric Fan"
-      },
-      {
-        "cluster": 4,
-        "count": 4,
-        "silhouette_mean": 0.5013,
-        "silhouette_min": 0.3011,
-        "distance_mean": 5.3782,
-        "distance_max": 8.8726,
-        "anomaly_count": 4,
-        "anomaly_rate": 1.0,
-        "dominant_appliance": "Electric Kettle / Air Conditioner"
-      },
-      {
-        "cluster": 5,
-        "count": 193,
-        "silhouette_mean": 0.428,
-        "silhouette_min": 0.0055,
-        "distance_mean": 0.8697,
-        "distance_max": 5.2958,
-        "anomaly_count": 4,
-        "anomaly_rate": 0.0207,
-        "dominant_appliance": "Light Bulb / Laptop / Small Electronics"
-      },
-      {
-        "cluster": 6,
-        "count": 10,
-        "silhouette_mean": 0.9169,
-        "silhouette_min": 0.8944,
-        "distance_mean": 0.6702,
-        "distance_max": 1.076,
-        "anomaly_count": 0,
-        "anomaly_rate": 0.0,
-        "dominant_appliance": "Electric Kettle"
       }
     ],
     "external_metrics": {
-      "cluster_purity": 0.6111,
-      "adjusted_rand_score": 0.3879,
-      "normalized_mutual_info_score": 0.5657,
-      "homogeneity": 0.5276,
-      "completeness": 0.6097,
-      "v_measure": 0.5657,
+      "cluster_purity": 0.2983,
+      "adjusted_rand_score": 0.0769,
+      "normalized_mutual_info_score": 0.253,
+      "homogeneity": 0.1474,
+      "completeness": 0.8916,
+      "v_measure": 0.253,
       "contingency_table": {
         "0": {
           "Air Conditioner": 0,
-          "Electric Fan": 0,
-          "Electric Kettle": 0,
-          "Laptop": 164,
-          "Light Bulb": 72,
-          "Phone Charger": 202,
-          "Refrigerator": 1,
-          "Rice Cooker": 12
+          "Electric Fan": 104,
+          "Electric Kettle": 2,
+          "Laptop": 216,
+          "Light Bulb": 158,
+          "Phone Charger": 250,
+          "Refrigerator": 402,
+          "Rice Cooker": 14,
+          "Smart TV": 382
         },
         "1": {
-          "Air Conditioner": 0,
-          "Electric Fan": 62,
-          "Electric Kettle": 0,
-          "Laptop": 0,
-          "Light Bulb": 0,
-          "Phone Charger": 0,
-          "Refrigerator": 174,
-          "Rice Cooker": 0
-        },
-        "2": {
-          "Air Conditioner": 103,
+          "Air Conditioner": 104,
           "Electric Fan": 0,
-          "Electric Kettle": 10,
+          "Electric Kettle": 23,
           "Laptop": 0,
           "Light Bulb": 0,
           "Phone Charger": 0,
-          "Refrigerator": 3,
-          "Rice Cooker": 37
-        },
-        "3": {
-          "Air Conditioner": 0,
-          "Electric Fan": 41,
-          "Electric Kettle": 0,
-          "Laptop": 0,
-          "Light Bulb": 0,
-          "Phone Charger": 0,
-          "Refrigerator": 225,
-          "Rice Cooker": 1
-        },
-        "4": {
-          "Air Conditioner": 1,
-          "Electric Fan": 0,
-          "Electric Kettle": 3,
-          "Laptop": 0,
-          "Light Bulb": 0,
-          "Phone Charger": 0,
-          "Refrigerator": 0,
-          "Rice Cooker": 0
-        },
-        "5": {
-          "Air Conditioner": 0,
-          "Electric Fan": 1,
-          "Electric Kettle": 2,
-          "Laptop": 52,
-          "Light Bulb": 86,
-          "Phone Charger": 48,
-          "Refrigerator": 3,
-          "Rice Cooker": 1
-        },
-        "6": {
-          "Air Conditioner": 0,
-          "Electric Fan": 0,
-          "Electric Kettle": 10,
-          "Laptop": 0,
-          "Light Bulb": 0,
-          "Phone Charger": 0,
-          "Refrigerator": 0,
-          "Rice Cooker": 0
+          "Refrigerator": 4,
+          "Rice Cooker": 37,
+          "Smart TV": 0
         }
       }
     },
     "anomaly_stats": {
-      "threshold": 2.5234,
-      "flagged_count": 66,
-      "total_count": 1314,
-      "flagged_rate": 0.0502,
-      "distance_mean": 1.0041,
-      "distance_std": 0.8734,
-      "distance_min": 0.2264,
-      "distance_p50": 0.7989,
-      "distance_p90": 1.4993,
-      "distance_p95": 2.5234,
-      "distance_p99": 6.3734,
-      "distance_max": 8.8726
+      "threshold": 3.4161,
+      "flagged_count": 85,
+      "total_count": 1696,
+      "flagged_rate": 0.0501,
+      "distance_mean": 1.9128,
+      "distance_std": 1.4291,
+      "distance_min": 0.5164,
+      "distance_p50": 1.6714,
+      "distance_p90": 2.393,
+      "distance_p95": 3.4161,
+      "distance_p99": 6.9927,
+      "distance_max": 26.789
     }
   },
   "kmeans_cv": {
     "skipped": false,
     "n_splits": 5,
-    "n_clusters": 7,
+    "n_clusters": 2,
     "summary": {
       "silhouette_score": {
-        "mean": 0.4441,
-        "std": 0.0159
+        "mean": 0.5953,
+        "std": 0.1473
       },
       "davies_bouldin_score": {
-        "mean": 0.6663,
-        "std": 0.0284
+        "mean": 0.8995,
+        "std": 0.2046
       },
       "calinski_harabasz_score": {
-        "mean": 205.84,
-        "std": 27.3142
+        "mean": 215.9012,
+        "std": 80.0231
       },
       "adjusted_rand_score": {
-        "mean": 0.4861,
-        "std": 0.1002
+        "mean": 0.1177,
+        "std": 0.0858
       },
       "normalized_mutual_info_score": {
-        "mean": 0.6331,
-        "std": 0.0498
+        "mean": 0.2992,
+        "std": 0.0995
       },
       "v_measure": {
-        "mean": 0.6331,
-        "std": 0.0498
+        "mean": 0.2992,
+        "std": 0.0995
       },
       "heldout_anomaly_rate": {
-        "mean": 0.051,
-        "std": 0.0061
+        "mean": 0.0483,
+        "std": 0.0068
       }
     },
     "folds": [
       {
         "fold": 1,
-        "train_size": 1051,
-        "test_size": 263,
-        "train_threshold": 2.4797,
-        "silhouette_score": 0.4273,
-        "davies_bouldin_score": 0.6524,
-        "calinski_harabasz_score": 211.2865,
-        "adjusted_rand_score": 0.505,
-        "normalized_mutual_info_score": 0.6182,
-        "v_measure": 0.6182,
-        "heldout_anomaly_rate": 0.0494
+        "train_size": 1356,
+        "test_size": 340,
+        "train_threshold": 3.4004,
+        "silhouette_score": 0.6603,
+        "davies_bouldin_score": 0.7285,
+        "calinski_harabasz_score": 298.2874,
+        "adjusted_rand_score": 0.0761,
+        "normalized_mutual_info_score": 0.2556,
+        "v_measure": 0.2556,
+        "heldout_anomaly_rate": 0.0559
       },
       {
         "fold": 2,
-        "train_size": 1051,
-        "test_size": 263,
-        "train_threshold": 2.5509,
-        "silhouette_score": 0.4585,
-        "davies_bouldin_score": 0.6409,
-        "calinski_harabasz_score": 190.5681,
-        "adjusted_rand_score": 0.3667,
-        "normalized_mutual_info_score": 0.6168,
-        "v_measure": 0.6168,
-        "heldout_anomaly_rate": 0.0494
+        "train_size": 1357,
+        "test_size": 339,
+        "train_threshold": 3.3812,
+        "silhouette_score": 0.6915,
+        "davies_bouldin_score": 0.929,
+        "calinski_harabasz_score": 184.0642,
+        "adjusted_rand_score": 0.0735,
+        "normalized_mutual_info_score": 0.2493,
+        "v_measure": 0.2493,
+        "heldout_anomaly_rate": 0.0501
       },
       {
         "fold": 3,
-        "train_size": 1051,
-        "test_size": 263,
-        "train_threshold": 2.6255,
-        "silhouette_score": 0.4571,
-        "davies_bouldin_score": 0.7111,
-        "calinski_harabasz_score": 252.2378,
-        "adjusted_rand_score": 0.6528,
-        "normalized_mutual_info_score": 0.7309,
-        "v_measure": 0.7309,
-        "heldout_anomaly_rate": 0.0532
+        "train_size": 1357,
+        "test_size": 339,
+        "train_threshold": 3.4016,
+        "silhouette_score": 0.672,
+        "davies_bouldin_score": 0.6923,
+        "calinski_harabasz_score": 307.1566,
+        "adjusted_rand_score": 0.0739,
+        "normalized_mutual_info_score": 0.2447,
+        "v_measure": 0.2447,
+        "heldout_anomaly_rate": 0.0501
       },
       {
         "fold": 4,
-        "train_size": 1051,
-        "test_size": 263,
-        "train_threshold": 2.4436,
-        "silhouette_score": 0.4223,
-        "davies_bouldin_score": 0.6392,
-        "calinski_harabasz_score": 169.5828,
-        "adjusted_rand_score": 0.506,
-        "normalized_mutual_info_score": 0.6083,
-        "v_measure": 0.6083,
-        "heldout_anomaly_rate": 0.0608
+        "train_size": 1357,
+        "test_size": 339,
+        "train_threshold": 3.4455,
+        "silhouette_score": 0.6507,
+        "davies_bouldin_score": 0.8799,
+        "calinski_harabasz_score": 199.0153,
+        "adjusted_rand_score": 0.0758,
+        "normalized_mutual_info_score": 0.2484,
+        "v_measure": 0.2484,
+        "heldout_anomaly_rate": 0.0501
       },
       {
         "fold": 5,
-        "train_size": 1052,
-        "test_size": 262,
-        "train_threshold": 2.5021,
-        "silhouette_score": 0.4555,
-        "davies_bouldin_score": 0.6879,
-        "calinski_harabasz_score": 205.5247,
-        "adjusted_rand_score": 0.3999,
-        "normalized_mutual_info_score": 0.5913,
-        "v_measure": 0.5913,
-        "heldout_anomaly_rate": 0.042
+        "train_size": 1357,
+        "test_size": 339,
+        "train_threshold": 5.2511,
+        "silhouette_score": 0.3019,
+        "davies_bouldin_score": 1.268,
+        "calinski_harabasz_score": 90.9823,
+        "adjusted_rand_score": 0.2894,
+        "normalized_mutual_info_score": 0.4981,
+        "v_measure": 0.4981,
+        "heldout_anomaly_rate": 0.0354
       }
     ]
   },
   "nilm": {
-    "n_active_samples": 15547,
+    "n_active_samples": 20972,
     "classes": [
       "Air Conditioner",
       "Electric Fan",
@@ -349,20 +246,21 @@
       "Light Bulb",
       "Phone Charger",
       "Refrigerator",
-      "Rice Cooker"
+      "Rice Cooker",
+      "Smart TV"
     ],
     "in_sample": {
-      "n_centroids": 10,
+      "n_centroids": 12,
       "with_tolerance": {
-        "accuracy": 0.836,
-        "macro_precision": 0.9307,
-        "macro_recall": 0.8947,
-        "macro_f1": 0.8943,
-        "weighted_precision": 0.9147,
-        "weighted_recall": 0.836,
-        "weighted_f1": 0.8468,
-        "unregistered_count": 565,
-        "unregistered_rate": 0.0363,
+        "accuracy": 0.8663,
+        "macro_precision": 0.9375,
+        "macro_recall": 0.8981,
+        "macro_f1": 0.9008,
+        "weighted_precision": 0.9358,
+        "weighted_recall": 0.8663,
+        "weighted_f1": 0.8791,
+        "unregistered_count": 794,
+        "unregistered_rate": 0.0379,
         "per_class": {
           "Air Conditioner": {
             "precision": 1.0,
@@ -372,8 +270,8 @@
           },
           "Electric Fan": {
             "precision": 0.9993,
-            "recall": 0.9993,
-            "f1": 0.9993,
+            "recall": 0.9987,
+            "f1": 0.999,
             "support": 1523
           },
           "Electric Kettle": {
@@ -383,9 +281,9 @@
             "support": 328
           },
           "Laptop": {
-            "precision": 0.9997,
-            "recall": 0.8987,
-            "f1": 0.9465,
+            "precision": 0.9993,
+            "recall": 0.8359,
+            "f1": 0.9103,
             "support": 3218
           },
           "Light Bulb": {
@@ -401,9 +299,9 @@
             "support": 3664
           },
           "Refrigerator": {
-            "precision": 0.8892,
-            "recall": 0.9946,
-            "f1": 0.9389,
+            "precision": 0.881,
+            "recall": 0.9913,
+            "f1": 0.9329,
             "support": 2404
           },
           "Rice Cooker": {
@@ -411,6 +309,12 @@
             "recall": 1.0,
             "f1": 1.0,
             "support": 560
+          },
+          "Smart TV": {
+            "precision": 1.0,
+            "recall": 0.9921,
+            "f1": 0.996,
+            "support": 5425
           }
         },
         "confusion_matrix": {
@@ -423,18 +327,20 @@
             "Phone Charger": 0,
             "Refrigerator": 297,
             "Rice Cooker": 0,
+            "Smart TV": 0,
             "Unregistered Load": 3
           },
           "Electric Fan": {
             "Air Conditioner": 0,
-            "Electric Fan": 1522,
+            "Electric Fan": 1521,
             "Electric Kettle": 0,
             "Laptop": 0,
             "Light Bulb": 0,
             "Phone Charger": 0,
             "Refrigerator": 0,
             "Rice Cooker": 0,
-            "Unregistered Load": 1
+            "Smart TV": 0,
+            "Unregistered Load": 2
           },
           "Electric Kettle": {
             "Air Conditioner": 0,
@@ -445,18 +351,20 @@
             "Phone Charger": 0,
             "Refrigerator": 1,
             "Rice Cooker": 0,
+            "Smart TV": 0,
             "Unregistered Load": 2
           },
           "Laptop": {
             "Air Conditioner": 0,
             "Electric Fan": 0,
             "Electric Kettle": 0,
-            "Laptop": 2892,
+            "Laptop": 2690,
             "Light Bulb": 0,
             "Phone Charger": 0,
             "Refrigerator": 0,
             "Rice Cooker": 0,
-            "Unregistered Load": 326
+            "Smart TV": 0,
+            "Unregistered Load": 528
           },
           "Light Bulb": {
             "Air Conditioner": 0,
@@ -467,6 +375,7 @@
             "Phone Charger": 43,
             "Refrigerator": 0,
             "Rice Cooker": 0,
+            "Smart TV": 0,
             "Unregistered Load": 0
           },
           "Phone Charger": {
@@ -478,6 +387,7 @@
             "Phone Charger": 1802,
             "Refrigerator": 0,
             "Rice Cooker": 0,
+            "Smart TV": 0,
             "Unregistered Load": 221
           },
           "Refrigerator": {
@@ -487,9 +397,10 @@
             "Laptop": 0,
             "Light Bulb": 0,
             "Phone Charger": 0,
-            "Refrigerator": 2391,
+            "Refrigerator": 2383,
             "Rice Cooker": 0,
-            "Unregistered Load": 12
+            "Smart TV": 0,
+            "Unregistered Load": 20
           },
           "Rice Cooker": {
             "Air Conditioner": 0,
@@ -500,18 +411,31 @@
             "Phone Charger": 0,
             "Refrigerator": 0,
             "Rice Cooker": 560,
+            "Smart TV": 0,
             "Unregistered Load": 0
+          },
+          "Smart TV": {
+            "Air Conditioner": 0,
+            "Electric Fan": 0,
+            "Electric Kettle": 0,
+            "Laptop": 1,
+            "Light Bulb": 0,
+            "Phone Charger": 0,
+            "Refrigerator": 24,
+            "Rice Cooker": 0,
+            "Smart TV": 5382,
+            "Unregistered Load": 18
           }
         }
       },
       "unbounded": {
-        "accuracy": 0.8502,
-        "macro_precision": 0.9119,
-        "macro_recall": 0.9023,
-        "macro_f1": 0.8948,
-        "weighted_precision": 0.8828,
-        "weighted_recall": 0.8502,
-        "weighted_f1": 0.8495,
+        "accuracy": 0.8775,
+        "macro_precision": 0.9165,
+        "macro_recall": 0.9051,
+        "macro_f1": 0.8992,
+        "weighted_precision": 0.9022,
+        "weighted_recall": 0.8775,
+        "weighted_f1": 0.8764,
         "unregistered_count": 0,
         "unregistered_rate": 0.0,
         "per_class": {
@@ -523,8 +447,8 @@
           },
           "Electric Fan": {
             "precision": 0.9993,
-            "recall": 1.0,
-            "f1": 0.9997,
+            "recall": 0.9993,
+            "f1": 0.9993,
             "support": 1523
           },
           "Electric Kettle": {
@@ -534,9 +458,9 @@
             "support": 328
           },
           "Laptop": {
-            "precision": 0.9997,
-            "recall": 0.8987,
-            "f1": 0.9465,
+            "precision": 0.9993,
+            "recall": 0.8359,
+            "f1": 0.9103,
             "support": 3218
           },
           "Light Bulb": {
@@ -546,15 +470,15 @@
             "support": 2319
           },
           "Phone Charger": {
-            "precision": 0.8444,
+            "precision": 0.844,
             "recall": 0.5508,
-            "f1": 0.6667,
+            "f1": 0.6666,
             "support": 3664
           },
           "Refrigerator": {
-            "precision": 0.8886,
-            "recall": 0.9958,
-            "f1": 0.9392,
+            "precision": 0.8803,
+            "recall": 0.9913,
+            "f1": 0.9325,
             "support": 2404
           },
           "Rice Cooker": {
@@ -562,6 +486,12 @@
             "recall": 1.0,
             "f1": 0.9947,
             "support": 560
+          },
+          "Smart TV": {
+            "precision": 0.9619,
+            "recall": 0.9952,
+            "f1": 0.9783,
+            "support": 5425
           }
         },
         "confusion_matrix": {
@@ -573,17 +503,19 @@
             "Light Bulb": 0,
             "Phone Charger": 0,
             "Refrigerator": 298,
-            "Rice Cooker": 0
+            "Rice Cooker": 0,
+            "Smart TV": 0
           },
           "Electric Fan": {
             "Air Conditioner": 0,
-            "Electric Fan": 1523,
+            "Electric Fan": 1522,
             "Electric Kettle": 0,
             "Laptop": 0,
             "Light Bulb": 0,
             "Phone Charger": 0,
             "Refrigerator": 0,
-            "Rice Cooker": 0
+            "Rice Cooker": 0,
+            "Smart TV": 1
           },
           "Electric Kettle": {
             "Air Conditioner": 0,
@@ -593,17 +525,19 @@
             "Light Bulb": 0,
             "Phone Charger": 0,
             "Refrigerator": 2,
-            "Rice Cooker": 1
+            "Rice Cooker": 1,
+            "Smart TV": 0
           },
           "Laptop": {
             "Air Conditioner": 0,
             "Electric Fan": 0,
             "Electric Kettle": 0,
-            "Laptop": 2892,
+            "Laptop": 2690,
             "Light Bulb": 0,
             "Phone Charger": 326,
             "Refrigerator": 0,
-            "Rice Cooker": 0
+            "Rice Cooker": 0,
+            "Smart TV": 202
           },
           "Light Bulb": {
             "Air Conditioner": 0,
@@ -613,7 +547,8 @@
             "Light Bulb": 2276,
             "Phone Charger": 43,
             "Refrigerator": 0,
-            "Rice Cooker": 0
+            "Rice Cooker": 0,
+            "Smart TV": 0
           },
           "Phone Charger": {
             "Air Conditioner": 0,
@@ -623,7 +558,8 @@
             "Light Bulb": 1646,
             "Phone Charger": 2018,
             "Refrigerator": 0,
-            "Rice Cooker": 0
+            "Rice Cooker": 0,
+            "Smart TV": 0
           },
           "Refrigerator": {
             "Air Conditioner": 0,
@@ -632,8 +568,9 @@
             "Laptop": 0,
             "Light Bulb": 1,
             "Phone Charger": 3,
-            "Refrigerator": 2394,
-            "Rice Cooker": 5
+            "Refrigerator": 2383,
+            "Rice Cooker": 5,
+            "Smart TV": 11
           },
           "Rice Cooker": {
             "Air Conditioner": 0,
@@ -643,7 +580,19 @@
             "Light Bulb": 0,
             "Phone Charger": 0,
             "Refrigerator": 0,
-            "Rice Cooker": 560
+            "Rice Cooker": 560,
+            "Smart TV": 0
+          },
+          "Smart TV": {
+            "Air Conditioner": 0,
+            "Electric Fan": 0,
+            "Electric Kettle": 0,
+            "Laptop": 1,
+            "Light Bulb": 0,
+            "Phone Charger": 1,
+            "Refrigerator": 24,
+            "Rice Cooker": 0,
+            "Smart TV": 5399
           }
         }
       }
@@ -654,40 +603,40 @@
       "with_tolerance": {
         "summary": {
           "accuracy": {
-            "mean": 0.8338,
-            "std": 0.0092
+            "mean": 0.8647,
+            "std": 0.0058
           },
           "macro_precision": {
-            "mean": 0.9297,
-            "std": 0.0045
+            "mean": 0.9365,
+            "std": 0.0038
           },
           "macro_recall": {
-            "mean": 0.8924,
-            "std": 0.0097
+            "mean": 0.896,
+            "std": 0.0079
           },
           "macro_f1": {
-            "mean": 0.892,
-            "std": 0.0087
+            "mean": 0.8987,
+            "std": 0.0072
           },
           "weighted_f1": {
-            "mean": 0.8444,
-            "std": 0.0089
+            "mean": 0.8774,
+            "std": 0.0059
           },
           "unregistered_rate": {
-            "mean": 0.0367,
-            "std": 0.0072
+            "mean": 0.0381,
+            "std": 0.0053
           }
         },
         "oof_overall": {
-          "accuracy": 0.8338,
-          "macro_precision": 0.9295,
-          "macro_recall": 0.8924,
-          "macro_f1": 0.8921,
-          "weighted_precision": 0.9133,
-          "weighted_recall": 0.8338,
-          "weighted_f1": 0.8446,
-          "unregistered_count": 570,
-          "unregistered_rate": 0.0367,
+          "accuracy": 0.8647,
+          "macro_precision": 0.9364,
+          "macro_recall": 0.896,
+          "macro_f1": 0.8989,
+          "weighted_precision": 0.9347,
+          "weighted_recall": 0.8647,
+          "weighted_f1": 0.8775,
+          "unregistered_count": 799,
+          "unregistered_rate": 0.0381,
           "per_class": {
             "Air Conditioner": {
               "precision": 0.9983,
@@ -697,8 +646,8 @@
             },
             "Electric Fan": {
               "precision": 0.9993,
-              "recall": 0.9993,
-              "f1": 0.9993,
+              "recall": 0.9987,
+              "f1": 0.999,
               "support": 1523
             },
             "Electric Kettle": {
@@ -708,9 +657,9 @@
               "support": 328
             },
             "Laptop": {
-              "precision": 0.9997,
-              "recall": 0.8971,
-              "f1": 0.9456,
+              "precision": 0.9993,
+              "recall": 0.8337,
+              "f1": 0.909,
               "support": 3218
             },
             "Light Bulb": {
@@ -726,9 +675,9 @@
               "support": 3664
             },
             "Refrigerator": {
-              "precision": 0.8815,
-              "recall": 0.9938,
-              "f1": 0.9343,
+              "precision": 0.8734,
+              "recall": 0.9904,
+              "f1": 0.9283,
               "support": 2404
             },
             "Rice Cooker": {
@@ -736,6 +685,12 @@
               "recall": 1.0,
               "f1": 1.0,
               "support": 560
+            },
+            "Smart TV": {
+              "precision": 1.0,
+              "recall": 0.9924,
+              "f1": 0.9962,
+              "support": 5425
             }
           },
           "confusion_matrix": {
@@ -748,18 +703,20 @@
               "Phone Charger": 0,
               "Refrigerator": 320,
               "Rice Cooker": 0,
+              "Smart TV": 0,
               "Unregistered Load": 3
             },
             "Electric Fan": {
               "Air Conditioner": 0,
-              "Electric Fan": 1522,
+              "Electric Fan": 1521,
               "Electric Kettle": 0,
               "Laptop": 0,
               "Light Bulb": 0,
               "Phone Charger": 0,
               "Refrigerator": 0,
               "Rice Cooker": 0,
-              "Unregistered Load": 1
+              "Smart TV": 0,
+              "Unregistered Load": 2
             },
             "Electric Kettle": {
               "Air Conditioner": 0,
@@ -770,18 +727,20 @@
               "Phone Charger": 0,
               "Refrigerator": 1,
               "Rice Cooker": 0,
+              "Smart TV": 0,
               "Unregistered Load": 2
             },
             "Laptop": {
               "Air Conditioner": 0,
               "Electric Fan": 0,
               "Electric Kettle": 0,
-              "Laptop": 2887,
+              "Laptop": 2683,
               "Light Bulb": 0,
               "Phone Charger": 0,
               "Refrigerator": 0,
               "Rice Cooker": 0,
-              "Unregistered Load": 331
+              "Smart TV": 0,
+              "Unregistered Load": 535
             },
             "Light Bulb": {
               "Air Conditioner": 0,
@@ -792,6 +751,7 @@
               "Phone Charger": 43,
               "Refrigerator": 0,
               "Rice Cooker": 0,
+              "Smart TV": 0,
               "Unregistered Load": 0
             },
             "Phone Charger": {
@@ -803,6 +763,7 @@
               "Phone Charger": 1797,
               "Refrigerator": 0,
               "Rice Cooker": 0,
+              "Smart TV": 0,
               "Unregistered Load": 221
             },
             "Refrigerator": {
@@ -812,9 +773,10 @@
               "Laptop": 0,
               "Light Bulb": 0,
               "Phone Charger": 0,
-              "Refrigerator": 2389,
+              "Refrigerator": 2381,
               "Rice Cooker": 0,
-              "Unregistered Load": 12
+              "Smart TV": 0,
+              "Unregistered Load": 20
             },
             "Rice Cooker": {
               "Air Conditioner": 0,
@@ -825,89 +787,102 @@
               "Phone Charger": 0,
               "Refrigerator": 0,
               "Rice Cooker": 560,
+              "Smart TV": 0,
               "Unregistered Load": 0
+            },
+            "Smart TV": {
+              "Air Conditioner": 0,
+              "Electric Fan": 0,
+              "Electric Kettle": 0,
+              "Laptop": 1,
+              "Light Bulb": 0,
+              "Phone Charger": 0,
+              "Refrigerator": 24,
+              "Rice Cooker": 0,
+              "Smart TV": 5384,
+              "Unregistered Load": 16
             }
           }
         },
         "folds": [
           {
             "fold": 1,
-            "accuracy": 0.8186,
-            "macro_precision": 0.9254,
-            "macro_recall": 0.8774,
-            "macro_f1": 0.8784,
-            "weighted_f1": 0.8304,
-            "unregistered_rate": 0.0441
+            "accuracy": 0.8551,
+            "macro_precision": 0.9329,
+            "macro_recall": 0.8839,
+            "macro_f1": 0.8875,
+            "weighted_f1": 0.868,
+            "unregistered_rate": 0.0422
           },
           {
             "fold": 2,
-            "accuracy": 0.8328,
-            "macro_precision": 0.9307,
-            "macro_recall": 0.8905,
-            "macro_f1": 0.8928,
-            "weighted_f1": 0.8457,
-            "unregistered_rate": 0.0421
+            "accuracy": 0.8622,
+            "macro_precision": 0.9373,
+            "macro_recall": 0.8933,
+            "macro_f1": 0.8987,
+            "weighted_f1": 0.8771,
+            "unregistered_rate": 0.0436
           },
           {
             "fold": 3,
-            "accuracy": 0.8469,
-            "macro_precision": 0.9343,
-            "macro_recall": 0.9065,
-            "macro_f1": 0.9029,
-            "weighted_f1": 0.8555,
-            "unregistered_rate": 0.0293
+            "accuracy": 0.8722,
+            "macro_precision": 0.9405,
+            "macro_recall": 0.9069,
+            "macro_f1": 0.9075,
+            "weighted_f1": 0.8844,
+            "unregistered_rate": 0.0348
           },
           {
             "fold": 4,
-            "accuracy": 0.8324,
-            "macro_precision": 0.9235,
-            "macro_recall": 0.8891,
-            "macro_f1": 0.8869,
-            "weighted_f1": 0.8391,
-            "unregistered_rate": 0.0267
+            "accuracy": 0.8653,
+            "macro_precision": 0.9313,
+            "macro_recall": 0.8939,
+            "macro_f1": 0.895,
+            "weighted_f1": 0.8746,
+            "unregistered_rate": 0.0293
           },
           {
             "fold": 5,
-            "accuracy": 0.8382,
-            "macro_precision": 0.9344,
-            "macro_recall": 0.8984,
-            "macro_f1": 0.8988,
-            "weighted_f1": 0.8515,
-            "unregistered_rate": 0.0412
+            "accuracy": 0.8686,
+            "macro_precision": 0.9405,
+            "macro_recall": 0.902,
+            "macro_f1": 0.905,
+            "weighted_f1": 0.8829,
+            "unregistered_rate": 0.0405
           }
         ]
       },
       "unbounded": {
         "summary": {
           "accuracy": {
-            "mean": 0.848,
-            "std": 0.0074
+            "mean": 0.8757,
+            "std": 0.0042
           },
           "macro_precision": {
-            "mean": 0.9107,
-            "std": 0.0045
+            "mean": 0.9153,
+            "std": 0.0033
           },
           "macro_recall": {
-            "mean": 0.9,
-            "std": 0.0088
+            "mean": 0.903,
+            "std": 0.0069
           },
           "macro_f1": {
-            "mean": 0.8924,
-            "std": 0.0079
+            "mean": 0.897,
+            "std": 0.0061
           },
           "weighted_f1": {
-            "mean": 0.847,
-            "std": 0.0079
+            "mean": 0.8745,
+            "std": 0.0045
           }
         },
         "oof_overall": {
-          "accuracy": 0.8479,
-          "macro_precision": 0.9104,
-          "macro_recall": 0.9,
-          "macro_f1": 0.8926,
-          "weighted_precision": 0.8809,
-          "weighted_recall": 0.8479,
-          "weighted_f1": 0.8471,
+          "accuracy": 0.8757,
+          "macro_precision": 0.9151,
+          "macro_recall": 0.9029,
+          "macro_f1": 0.8972,
+          "weighted_precision": 0.9007,
+          "weighted_recall": 0.8757,
+          "weighted_f1": 0.8746,
           "unregistered_count": 0,
           "unregistered_rate": 0.0,
           "per_class": {
@@ -919,8 +894,8 @@
             },
             "Electric Fan": {
               "precision": 0.9993,
-              "recall": 1.0,
-              "f1": 0.9997,
+              "recall": 0.9993,
+              "f1": 0.9993,
               "support": 1523
             },
             "Electric Kettle": {
@@ -930,9 +905,9 @@
               "support": 328
             },
             "Laptop": {
-              "precision": 0.9997,
-              "recall": 0.8971,
-              "f1": 0.9456,
+              "precision": 0.9993,
+              "recall": 0.8337,
+              "f1": 0.909,
               "support": 3218
             },
             "Light Bulb": {
@@ -942,15 +917,15 @@
               "support": 2319
             },
             "Phone Charger": {
-              "precision": 0.8423,
+              "precision": 0.8419,
               "recall": 0.5494,
-              "f1": 0.665,
+              "f1": 0.6649,
               "support": 3664
             },
             "Refrigerator": {
-              "precision": 0.881,
-              "recall": 0.995,
-              "f1": 0.9346,
+              "precision": 0.8728,
+              "recall": 0.9904,
+              "f1": 0.9279,
               "support": 2404
             },
             "Rice Cooker": {
@@ -958,6 +933,12 @@
               "recall": 1.0,
               "f1": 0.9947,
               "support": 560
+            },
+            "Smart TV": {
+              "precision": 0.9615,
+              "recall": 0.9952,
+              "f1": 0.9781,
+              "support": 5425
             }
           },
           "confusion_matrix": {
@@ -969,17 +950,19 @@
               "Light Bulb": 0,
               "Phone Charger": 0,
               "Refrigerator": 321,
-              "Rice Cooker": 0
+              "Rice Cooker": 0,
+              "Smart TV": 0
             },
             "Electric Fan": {
               "Air Conditioner": 0,
-              "Electric Fan": 1523,
+              "Electric Fan": 1522,
               "Electric Kettle": 0,
               "Laptop": 0,
               "Light Bulb": 0,
               "Phone Charger": 0,
               "Refrigerator": 0,
-              "Rice Cooker": 0
+              "Rice Cooker": 0,
+              "Smart TV": 1
             },
             "Electric Kettle": {
               "Air Conditioner": 0,
@@ -989,17 +972,19 @@
               "Light Bulb": 0,
               "Phone Charger": 0,
               "Refrigerator": 2,
-              "Rice Cooker": 1
+              "Rice Cooker": 1,
+              "Smart TV": 0
             },
             "Laptop": {
               "Air Conditioner": 0,
               "Electric Fan": 0,
               "Electric Kettle": 0,
-              "Laptop": 2887,
+              "Laptop": 2683,
               "Light Bulb": 0,
               "Phone Charger": 331,
               "Refrigerator": 0,
-              "Rice Cooker": 0
+              "Rice Cooker": 0,
+              "Smart TV": 204
             },
             "Light Bulb": {
               "Air Conditioner": 0,
@@ -1009,7 +994,8 @@
               "Light Bulb": 2276,
               "Phone Charger": 43,
               "Refrigerator": 0,
-              "Rice Cooker": 0
+              "Rice Cooker": 0,
+              "Smart TV": 0
             },
             "Phone Charger": {
               "Air Conditioner": 0,
@@ -1019,7 +1005,8 @@
               "Light Bulb": 1651,
               "Phone Charger": 2013,
               "Refrigerator": 0,
-              "Rice Cooker": 0
+              "Rice Cooker": 0,
+              "Smart TV": 0
             },
             "Refrigerator": {
               "Air Conditioner": 2,
@@ -1028,8 +1015,9 @@
               "Laptop": 0,
               "Light Bulb": 1,
               "Phone Charger": 3,
-              "Refrigerator": 2392,
-              "Rice Cooker": 5
+              "Refrigerator": 2381,
+              "Rice Cooker": 5,
+              "Smart TV": 11
             },
             "Rice Cooker": {
               "Air Conditioner": 0,
@@ -1039,50 +1027,62 @@
               "Light Bulb": 0,
               "Phone Charger": 0,
               "Refrigerator": 0,
-              "Rice Cooker": 560
+              "Rice Cooker": 560,
+              "Smart TV": 0
+            },
+            "Smart TV": {
+              "Air Conditioner": 0,
+              "Electric Fan": 0,
+              "Electric Kettle": 0,
+              "Laptop": 1,
+              "Light Bulb": 0,
+              "Phone Charger": 1,
+              "Refrigerator": 24,
+              "Rice Cooker": 0,
+              "Smart TV": 5399
             }
           }
         },
         "folds": [
           {
             "fold": 1,
-            "accuracy": 0.8367,
-            "macro_precision": 0.9035,
-            "macro_recall": 0.887,
-            "macro_f1": 0.8799,
-            "weighted_f1": 0.8348
+            "accuracy": 0.8696,
+            "macro_precision": 0.91,
+            "macro_recall": 0.893,
+            "macro_f1": 0.8874,
+            "weighted_f1": 0.8677
           },
           {
             "fold": 2,
-            "accuracy": 0.8505,
-            "macro_precision": 0.9119,
-            "macro_recall": 0.9002,
-            "macro_f1": 0.8948,
-            "weighted_f1": 0.8503
+            "accuracy": 0.876,
+            "macro_precision": 0.9158,
+            "macro_recall": 0.9022,
+            "macro_f1": 0.8981,
+            "weighted_f1": 0.8751
           },
           {
             "fold": 3,
-            "accuracy": 0.8569,
-            "macro_precision": 0.9173,
+            "accuracy": 0.8801,
+            "macro_precision": 0.9203,
             "macro_recall": 0.9118,
-            "macro_f1": 0.9021,
-            "weighted_f1": 0.856
+            "macro_f1": 0.9043,
+            "weighted_f1": 0.8788
           },
           {
             "fold": 4,
-            "accuracy": 0.8424,
-            "macro_precision": 0.9091,
-            "macro_recall": 0.8944,
-            "macro_f1": 0.8874,
-            "weighted_f1": 0.8408
+            "accuracy": 0.8727,
+            "macro_precision": 0.9143,
+            "macro_recall": 0.8986,
+            "macro_f1": 0.8933,
+            "weighted_f1": 0.8712
           },
           {
             "fold": 5,
-            "accuracy": 0.8533,
-            "macro_precision": 0.9116,
-            "macro_recall": 0.9066,
-            "macro_f1": 0.8978,
-            "weighted_f1": 0.8529
+            "accuracy": 0.8803,
+            "macro_precision": 0.9162,
+            "macro_recall": 0.9092,
+            "macro_f1": 0.9021,
+            "weighted_f1": 0.8795
           }
         ]
       }
