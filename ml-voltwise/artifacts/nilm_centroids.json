@@ -42,6 +42,34 @@
     "sample_count": 1523
   },
   {
+    "id": "electric_iron_mode_1",
+    "appliance": "Electric Iron (Mode 1)",
+    "category": "Electric Iron",
+    "mu_p": 931.7,
+    "mu_q": 17.43,
+    "mu_i": 4.029,
+    "mu_v": 231.0,
+    "mu_pf": 1.0,
+    "std_p": 82.54,
+    "std_q": 59.09,
+    "tolerance_radius": 253.77,
+    "sample_count": 67
+  },
+  {
+    "id": "electric_iron_mode_2",
+    "appliance": "Electric Iron (Mode 2)",
+    "category": "Electric Iron",
+    "mu_p": 277.94,
+    "mu_q": 77.65,
+    "mu_i": 1.251,
+    "mu_v": 232.4,
+    "mu_pf": 0.89,
+    "std_p": 195.47,
+    "std_q": 78.38,
+    "tolerance_radius": 526.49,
+    "sample_count": 33
+  },
+  {
     "id": "electric_kettle",
     "appliance": "Electric Kettle",
     "category": "Electric Kettle",

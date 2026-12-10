@@ -323,7 +323,7 @@ def _fit_nilm_centroids_from_df(df: pd.DataFrame) -> List[Dict[str, Any]]:
     """Fits Power-Plane (P, Q) centroids from an active telemetry DataFrame (mirrors extract_nilm_centroids)."""
     centroids: List[Dict[str, Any]] = []
     for app_name, active in df.groupby("appliance", sort=True):
-        n_states = 2 if app_name in ("Refrigerator", "Laptop", "Smart TV") else 1
+        n_states = 2 if app_name in ("Refrigerator", "Laptop", "Smart TV", "Electric Iron") else 1
         if n_states > 1 and len(active) >= 30:
             km = KMeans(n_clusters=n_states, random_state=42, n_init="auto")
             labels = km.fit_predict(active[["power", "q_var"]])

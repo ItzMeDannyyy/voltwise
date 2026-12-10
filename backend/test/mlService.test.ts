@@ -98,6 +98,12 @@ describe("matchesAppliance fuzzy matching", () => {
     expect(mlService.matchesAppliance("Rice Cooker", "Electric Kettle", "Kitchen")).toBe(false);
     expect(mlService.matchesAppliance("Electric Kettle", "Rice Cooker", "Kitchen")).toBe(false);
     expect(mlService.resolveCleanApplianceLabel("Rice Cooker")).toBe("Rice Cooker");
+    expect(mlService.matchesAppliance("Electric Iron", "Philips Steam Iron", "Laundry")).toBe(true);
+    expect(mlService.matchesAppliance("Electric Iron", "Plantsa", null)).toBe(true);
+    expect(mlService.matchesAppliance("Electric Iron", "Electric Kettle", "Kitchen")).toBe(false);
+    expect(mlService.matchesAppliance("Electric Kettle", "Electric Iron", "Laundry")).toBe(false);
+    expect(mlService.matchesAppliance("Rice Cooker", "Electric Iron", "Laundry")).toBe(false);
+    expect(mlService.resolveCleanApplianceLabel("Electric Iron")).toBe("Electric Iron");
   });
 });
 

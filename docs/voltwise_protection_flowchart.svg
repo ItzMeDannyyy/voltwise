@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 1480" width="1640" height="1480">
+  <defs>
+    <style>
+      .main-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: 0.5px; }
+      .main-sub { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 500; font-size: 13px; }
+      .tier-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
+      .tier-sub { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 600; font-size: 11.5px; font-style: italic; }
+      .box-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 700; font-size: 13.5px; }
+      .box-sub { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 500; font-size: 11.5px; }
+      .dia-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 700; font-size: 12.5px; }
+      .dia-sub { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 500; font-size: 10.5px; font-style: italic; }
+      .pill-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 10.5px; fill: #FFFFFF; letter-spacing: 0.5px; }
+      .yn-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 11px; }
+      .legend-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 600; font-size: 11.5px; fill: #334155; }
+    </style>
+
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="114%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="laneShadow" x="-2%" y="-2%" width="104%" height="106%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4338CA"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1640" height="1480" fill="#FFFFFF"/><rect x="10" y="10" width="1620" height="1460" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="820.0" y="46" text-anchor="middle" class="main-title" fill="#0F172A">VOLTWISE DUAL-TIER AUTOMATED PROTECTION FLOWCHART</text><text x="820.0" y="68" text-anchor="middle" class="main-sub" fill="#64748B">Parallel Execution of Local ESP32 Edge Fail-Safe (Tier 1) and Cloud ML Anomaly Protection with Persistence Filtering (Tier 2)</text>
+<g filter="url(#shadow)"><rect x="590.0" y="92" width="460" height="68" rx="34" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2"/>
+<text x="820.0" y="122.8" text-anchor="middle" class="box-title" fill="#1E3A8A">Real-Time AC Telemetry (0.5 Hz / Every 2 s)</text>
+<text x="820.0" y="141.8" text-anchor="middle" class="box-sub" fill="#334155">Dual PZEM-004T v3.0 + SCT-013 (V, I, P, kWh, f, PF)</text>
+</g>
+<rect x="78" y="204" width="676" height="890" rx="16" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.8" filter="url(#laneShadow)"/><rect x="78" y="204" width="676" height="56" rx="16" fill="#E0F2FE"/><rect x="78" y="244" width="676" height="16" fill="#E0F2FE"/><line x1="78" y1="260" x2="754" y2="260" stroke="#0284C7" stroke-width="1.2"/><text x="416.0" y="229" text-anchor="middle" class="tier-title" fill="#0C4A6E">TIER 1: LOCAL HARDWARE FAIL-SAFE</text><text x="416.0" y="248" text-anchor="middle" class="tier-sub" fill="#0284C7">ESP32 Edge Firmware Execution — Active Even When Wi-Fi / Cloud Is Offline</text>
+<rect x="816" y="204" width="746" height="890" rx="16" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8" filter="url(#laneShadow)"/><rect x="816" y="204" width="746" height="56" rx="16" fill="#FEF3C7"/><rect x="816" y="244" width="746" height="16" fill="#FEF3C7"/><line x1="816" y1="260" x2="1562" y2="260" stroke="#D97706" stroke-width="1.2"/><text x="1189.0" y="229" text-anchor="middle" class="tier-title" fill="#78350F">TIER 2: MODEL-DRIVEN CLOUD PROTECTION</text><text x="1189.0" y="248" text-anchor="middle" class="tier-sub" fill="#D97706">Cloud Anomaly Engine (Random Forest / ML) + Persistence Filtering</text>
+<path d="M 820.0 160 L 820.0 188" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 820.0 188 L 328 188 L 328 201" fill="none" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<path d="M 820.0 188 L 1091 188 L 1091 201" fill="none" stroke="#D97706" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<path d="M 328 260 L 328 292" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<g filter="url(#shadow)"><polygon points="328,294 480,360 328,426 176,360" fill="#FFFFFF" stroke="#0284C7" stroke-width="2" stroke-linejoin="round"/>
+<text x="328" y="346.5" text-anchor="middle" class="dia-title" fill="#0F172A">Line Power / Current</text>
+<text x="328" y="364.0" text-anchor="middle" class="dia-title" fill="#0F172A">&gt;= Hard Limit?</text>
+<text x="328" y="382.5" text-anchor="middle" class="dia-sub" fill="#64748B">(Low &gt;= 3000 W | High &gt;= 5500 W)</text>
+</g>
+<g filter="url(#shadow)"><rect x="528" y="326" width="200" height="68" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="628.0" y="348.5" text-anchor="middle" class="box-title" fill="#065F46">Normal Operation</text>
+<text x="628.0" y="367.5" text-anchor="middle" class="box-sub" fill="#334155">Reset inrush counter</text>
+<text x="628.0" y="384.0" text-anchor="middle" class="box-sub" fill="#334155">Continue 2 s polling</text>
+</g>
+<path d="M 480 360 L 525 360" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<rect x="486.0" y="332.0" width="36.0" height="20" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1"/><text x="504.0" y="345.5" text-anchor="middle" class="yn-txt" fill="#059669">NO</text>
+<g filter="url(#shadow)"><rect x="165.0" y="478" width="326" height="72" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="2"/>
+<text x="328.0" y="502.5" text-anchor="middle" class="box-title" fill="#0C4A6E">Evaluate Time-Current Inrush Curve</text>
+<text x="328.0" y="521.5" text-anchor="middle" class="box-sub" fill="#334155">Increment consecutive overload counter</text>
+<text x="328.0" y="538.0" text-anchor="middle" class="box-sub" fill="#334155">(Filters 1–2 s motor startup surges)</text>
+</g>
+<path d="M 328 426 L 328 475" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="278.0" y="442.0" width="36.0" height="20" rx="5" fill="#F0F9FF" stroke="#DC2626" stroke-width="1"/><text x="296.0" y="455.5" text-anchor="middle" class="yn-txt" fill="#DC2626">YES</text>
+<path d="M 328 550 L 328 602" fill="none" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<g filter="url(#shadow)"><polygon points="328,604 480,670 328,736 176,670" fill="#FFFFFF" stroke="#0284C7" stroke-width="2" stroke-linejoin="round"/>
+<text x="328" y="656.5" text-anchor="middle" class="dia-title" fill="#0F172A">Overload Persists for</text>
+<text x="328" y="674.0" text-anchor="middle" class="dia-title" fill="#0F172A">&gt;= 2 Consecutive Reads?</text>
+<text x="328" y="692.5" text-anchor="middle" class="dia-sub" fill="#64748B">(2–4 s Sustained Fault Check)</text>
+</g>
+<g filter="url(#shadow)"><rect x="528" y="636" width="200" height="68" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="628.0" y="658.5" text-anchor="middle" class="box-title" fill="#065F46">Mask Inrush Spike</text>
+<text x="628.0" y="677.5" text-anchor="middle" class="box-sub" fill="#334155">Transient surge cleared</text>
+<text x="628.0" y="694.0" text-anchor="middle" class="box-sub" fill="#334155">Resume monitoring</text>
+</g>
+<path d="M 480 670 L 525 670" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<rect x="486.0" y="642.0" width="36.0" height="20" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1"/><text x="504.0" y="655.5" text-anchor="middle" class="yn-txt" fill="#059669">NO</text>
+<g filter="url(#shadow)"><rect x="148.0" y="918" width="360" height="126" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+<rect x="275.8" y="907" width="104.4" height="21" rx="10.5" fill="#DC2626"/><text x="328.0" y="921" text-anchor="middle" class="pill-txt">HARDWARE TRIP</text>
+<text x="328.0" y="965.2" text-anchor="middle" class="box-title" fill="#991B1B">IMMEDIATE EDGE FAIL-SAFE TRIP</text>
+<text x="328.0" y="984.2" text-anchor="middle" class="box-sub" fill="#334155">Isolates &amp; latches ONLY faulted line (&lt; 100 ms)</text>
+<text x="328.0" y="1000.8" text-anchor="middle" class="box-sub" fill="#334155">Low-Load (Pin 25) or High-Load (Pin 26)</text>
+<text x="328.0" y="1017.2" text-anchor="middle" class="box-sub" fill="#334155">Unaffected line stays powered</text>
+</g>
+<path d="M 328 736 L 328 904" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="239.4" y="810.0" width="177.2" height="20" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1"/><text x="328.0" y="823.5" text-anchor="middle" class="yn-txt" fill="#DC2626">YES — Sustained Overload</text>
+<path d="M 1091 260 L 1091 278" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<g filter="url(#shadow)"><polygon points="1091,280 1249,342 1091,404 933,342" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+<text x="1091" y="328.5" text-anchor="middle" class="dia-title" fill="#0F172A">Is Anomaly Probability</text>
+<text x="1091" y="346.0" text-anchor="middle" class="dia-title" fill="#0F172A">&gt;= 0.85?</text>
+<text x="1091" y="364.5" text-anchor="middle" class="dia-sub" fill="#64748B">(Overload / Sag / Swell / Rogue Load)</text>
+</g>
+<g filter="url(#shadow)"><rect x="1326" y="308" width="210" height="68" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="1431.0" y="330.5" text-anchor="middle" class="box-title" fill="#065F46">Normal Operation</text>
+<text x="1431.0" y="349.5" text-anchor="middle" class="box-sub" fill="#334155">Reset persistence timer</text>
+<text x="1431.0" y="366.0" text-anchor="middle" class="box-sub" fill="#334155">Continue monitoring</text>
+</g>
+<path d="M 1249 342 L 1323 342" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<rect x="1261.0" y="314.0" width="36.0" height="20" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1"/><text x="1279.0" y="327.5" text-anchor="middle" class="yn-txt" fill="#059669">NO</text>
+<g filter="url(#shadow)"><rect x="919.0" y="446" width="344" height="66" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="1091.0" y="475.8" text-anchor="middle" class="box-title" fill="#78350F">Log &amp; Send Immediate Dashboard Alert</text>
+<text x="1091.0" y="494.8" text-anchor="middle" class="box-sub" fill="#334155">Persist Alert in PostgreSQL &amp; push to Mobile App</text>
+</g>
+<path d="M 1091 404 L 1091 443" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<rect x="1041.0" y="415.0" width="36.0" height="20" rx="5" fill="#FFFBEB" stroke="#D97706" stroke-width="1"/><text x="1059.0" y="428.5" text-anchor="middle" class="yn-txt" fill="#D97706">YES</text>
+<path d="M 1091 512 L 1091 540" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<g filter="url(#shadow)"><polygon points="1091,542 1241,594 1091,646 941,594" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+<text x="1091" y="580.5" text-anchor="middle" class="dia-title" fill="#0F172A">Critical / Hazard</text>
+<text x="1091" y="598.0" text-anchor="middle" class="dia-title" fill="#0F172A">Condition?</text>
+<text x="1091" y="616.5" text-anchor="middle" class="dia-sub" fill="#64748B">(Severe Overload / Sag / Swell)</text>
+</g>
+<g filter="url(#shadow)"><rect x="1326" y="560" width="210" height="68" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="1431.0" y="582.5" text-anchor="middle" class="box-title" fill="#065F46">Notify User Only</text>
+<text x="1431.0" y="601.5" text-anchor="middle" class="box-sub" fill="#334155">Non-critical warning</text>
+<text x="1431.0" y="618.0" text-anchor="middle" class="box-sub" fill="#334155">(No automated relay trip)</text>
+</g>
+<path d="M 1241 594 L 1323 594" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<rect x="1257.0" y="566.0" width="36.0" height="20" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1"/><text x="1275.0" y="579.5" text-anchor="middle" class="yn-txt" fill="#059669">NO</text>
+<g filter="url(#shadow)"><rect x="919.0" y="684" width="344" height="62" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="1091.0" y="711.8" text-anchor="middle" class="box-title" fill="#78350F">Start / Update 4–6 s Persistence Timer</text>
+<text x="1091.0" y="730.8" text-anchor="middle" class="box-sub" fill="#334155">Confirmation window: 2–3 consecutive 2 s cycles</text>
+</g>
+<path d="M 1091 646 L 1091 681" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="1041.0" y="655.0" width="36.0" height="20" rx="5" fill="#FFFBEB" stroke="#DC2626" stroke-width="1"/><text x="1059.0" y="668.5" text-anchor="middle" class="yn-txt" fill="#DC2626">YES</text>
+<path d="M 1091 746 L 1091 778" fill="none" stroke="#D97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<g filter="url(#shadow)"><polygon points="1091,780 1245,834 1091,888 937,834" fill="#FFFFFF" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
+<text x="1091" y="829.2" text-anchor="middle" class="dia-title" fill="#0F172A">Does Fault Persist</text>
+<text x="1091" y="846.8" text-anchor="middle" class="dia-title" fill="#0F172A">for 2–3 Cycles (4–6 s)?</text>
+</g>
+<g filter="url(#shadow)"><rect x="1326" y="800" width="210" height="68" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+<text x="1431.0" y="822.5" text-anchor="middle" class="box-title" fill="#065F46">Mask Transient Spike</text>
+<text x="1431.0" y="841.5" text-anchor="middle" class="box-sub" fill="#334155">Reset persistence timer</text>
+<text x="1431.0" y="858.0" text-anchor="middle" class="box-sub" fill="#334155">Resume monitoring</text>
+</g>
+<path d="M 1245 834 L 1323 834" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<rect x="1259.0" y="806.0" width="36.0" height="20" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1"/><text x="1277.0" y="819.5" text-anchor="middle" class="yn-txt" fill="#059669">NO</text>
+<g filter="url(#shadow)"><rect x="904.0" y="944" width="374" height="108" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+<rect x="1032.0" y="933" width="118.0" height="21" rx="10.5" fill="#DC2626"/><text x="1091.0" y="947" text-anchor="middle" class="pill-txt">CLOUD / ML TRIP</text>
+<text x="1091.0" y="990.5" text-anchor="middle" class="box-title" fill="#991B1B">PUBLISH MQTT TRIP COMMAND (relay/set)</text>
+<text x="1091.0" y="1009.5" text-anchor="middle" class="box-sub" fill="#334155">Tiered Load Shedding: Shed High-Load line first</text>
+<text x="1091.0" y="1026.0" text-anchor="middle" class="box-sub" fill="#334155">Sent over encrypted HiveMQ Cloud TLS (Port 8883)</text>
+</g>
+<path d="M 1091 888 L 1091 930" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="1041.0" y="899.0" width="36.0" height="20" rx="5" fill="#FFFBEB" stroke="#DC2626" stroke-width="1"/><text x="1059.0" y="912.5" text-anchor="middle" class="yn-txt" fill="#DC2626">YES</text>
+<path d="M 328 1044 L 328 1122 L 680.0 1122 L 680.0 1149" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<path d="M 1091 1052 L 1091 1122 L 960.0 1122 L 960.0 1149" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<g filter="url(#shadow)"><rect x="400.0" y="1152" width="840" height="88" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+<text x="820.0" y="1184.5" text-anchor="middle" class="box-title" fill="#991B1B">PHYSICAL RELAY CUTOFF &amp; SAFETY LATCH  (Active-LOW GPIO, &lt; 100 ms)</text>
+<text x="820.0" y="1203.5" text-anchor="middle" class="box-sub" fill="#334155">Opens affected clustered relay channel (High-Load 2×30A or Low-Load 2×10A) while preserving unaffected branch</text>
+<text x="820.0" y="1220.0" text-anchor="middle" class="box-sub" fill="#334155">Latches circuit OFF to prevent repeated fault cycling and electrical fire hazards</text>
+</g>
+<path d="M 820.0 1240 L 820.0 1275" fill="none" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<g filter="url(#shadow)"><rect x="400.0" y="1278" width="840" height="96" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+<text x="820.0" y="1314.5" text-anchor="middle" class="box-title" fill="#4338CA">STATE RECONCILIATION &amp; STAGGERED RECONNECTION</text>
+<text x="820.0" y="1333.5" text-anchor="middle" class="box-sub" fill="#334155">1. Publishes retained MQTT relay/state + Critical Alert to Mobile App &amp; updates local ST7789 TFT LCD</text>
+<text x="820.0" y="1350.0" text-anchor="middle" class="box-sub" fill="#334155">2. After user clears fault, remote/manual restoration energizes Low-Load first, then High-Load after 3–5 s delay</text>
+</g>
+<path d="M 728 360.0 L 785 360.0" fill="none" stroke="#059669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<path d="M 728 670.0 L 785 670.0 L 785 175 L 710.0 175 L 710.0 163" fill="none" stroke="#059669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#arr-green)"/>
+<path d="M 1536 342.0 L 1602 342.0" fill="none" stroke="#059669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<path d="M 1536 594.0 L 1602 594.0" fill="none" stroke="#059669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4"/>
+<path d="M 1536 834.0 L 1602 834.0 L 1602 126 L 1053.0 126" fill="none" stroke="#059669" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#arr-green)"/>
+<rect x="1268.0" y="116.0" width="184.0" height="20" rx="5" fill="#FFFFFF" stroke="#059669" stroke-width="1"/><text x="1360.0" y="129.5" text-anchor="middle" class="yn-txt" fill="#059669">Next 2 s Monitoring Cycle</text>
+<path d="M 400.0 1326.0 L 38 1326.0 L 38 126 L 587.0 126" fill="none" stroke="#4338CA" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#arr-indigo)"/>
+<rect x="157.4" y="116.0" width="245.2" height="20" rx="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="1"/><text x="280.0" y="129.5" text-anchor="middle" class="yn-txt" fill="#4338CA">Post-Restoration Resume Monitoring</text>
+<g transform="translate(88, 1428)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arr-blue)"/><text x="36" y="0" class="legend-txt">Tier 1 Local Edge Path (Offline-Capable)</text><line x1="340" y1="-4" x2="368" y2="-4" stroke="#D97706" stroke-width="2.4" marker-end="url(#arr-amber)"/><text x="376" y="0" class="legend-txt">Tier 2 Cloud ML Evaluation Path</text><line x1="650" y1="-4" x2="678" y2="-4" stroke="#DC2626" stroke-width="2.4" marker-end="url(#arr-red)"/><text x="686" y="0" class="legend-txt">Verified Fault / Relay Trip Path</text><line x1="950" y1="-4" x2="978" y2="-4" stroke="#059669" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr-green)"/><text x="986" y="0" class="legend-txt">Normal / Masked Inrush Loop-Back</text><line x1="1270" y1="-4" x2="1298" y2="-4" stroke="#4338CA" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr-indigo)"/><text x="1306" y="0" class="legend-txt">Post-Restore Resume Loop</text></g>
+</svg>

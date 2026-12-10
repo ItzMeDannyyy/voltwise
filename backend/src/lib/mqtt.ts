@@ -10,6 +10,11 @@ import mqtt, { type MqttClient } from "mqtt";
 import { prisma } from "./prisma.ts";
 import { AppError } from "./AppError.ts";
 import { createLoadDetector } from "./loadDetector.ts";
+import {
+  createAnomalyGuard,
+  formatSubtypeLabel,
+  type TripTargetLine,
+} from "./anomalyGuard.ts";
 import { createAlert } from "../modules/alerts/alerts.service.ts";
 import {
   classifyTelemetry,
@@ -17,6 +22,7 @@ import {
   DeviceStatus,
   isMlEnabled,
   type MLPrediction,
+  type RFAnomalyPrediction,
 } from "./mlService.ts";
 
 export interface RelayState {
@@ -87,6 +93,7 @@ export interface IotState {
   lastTelemetryAt: string | null;
   activeCollection?: ActiveCollectionSession | null;
   lastMlPrediction?: MLPrediction | null;
+  lastRfAnomaly?: RFAnomalyPrediction | null;
   lastApplianceDetected?: string | null;
 }
 
@@ -109,8 +116,21 @@ const state: Omit<IotState, "deviceUid"> = {
   lastTelemetry: null,
   lastTelemetryAt: null,
   lastMlPrediction: null,
+  lastRfAnomaly: null,
   lastApplianceDetected: null,
 };
+
+const isRfAutoTripEnabled = (): boolean =>
+  process.env.RF_AUTO_TRIP_ENABLED !== "false";
+
+// Tier 2 Random Forest persistence filter (default: >= 0.85 confidence across
+// 3 consecutive ~2 s readings = 6 s confirmation window, masking 1-2 s inrush spikes).
+const rfAnomalyGuard = createAnomalyGuard({
+  tripConfidenceThreshold: Number(process.env.RF_TRIP_CONFIDENCE ?? 0.85),
+  sustainSamples: Number(process.env.RF_TRIP_PERSISTENCE_SAMPLES ?? 3),
+  alertCooldownMs: Number(process.env.RF_ALERT_COOLDOWN_MS ?? 60_000),
+  tripCooldownMs: Number(process.env.RF_TRIP_COOLDOWN_MS ?? 30_000),
+});
 
 
 
@@ -433,9 +453,57 @@ export const handleMessage = async (
             cluster: prediction.cluster,
             interpretation: prediction.interpretation,
             dominantAppliance: prediction.dominant_appliance,
-            isAnomaly: prediction.is_anomaly,
+            isAnomaly: prediction.rf_anomaly?.is_anomaly ?? prediction.is_anomaly,
+            rfAnomaly: prediction.rf_anomaly ?? null,
             at: now.toISOString(),
           });
+
+          // Tier 2 Random Forest anomaly alerting + 4-6 s persistence auto-trip
+          if (prediction.rf_anomaly) {
+            state.lastRfAnomaly = prediction.rf_anomaly;
+            const guardDecision = rfAnomalyGuard.sample(
+              prediction.rf_anomaly,
+              now.getTime()
+            );
+
+            const canAutoTrip =
+              guardDecision.shouldTrip &&
+              guardDecision.tripLine !== null &&
+              isRfAutoTripEnabled() &&
+              state.safety?.enabled !== false &&
+              state.relay?.on !== false;
+
+            if (canAutoTrip && guardDecision.tripLine) {
+              try {
+                publishRelayCommand(false, guardDecision.tripLine);
+                publishEvent({
+                  type: "rf_anomaly_trip",
+                  subtype: guardDecision.subtype,
+                  probability: guardDecision.probability,
+                  tripLine: guardDecision.tripLine,
+                  streak: guardDecision.streak,
+                  at: now.toISOString(),
+                });
+              } catch (tripErr) {
+                console.error("MQTT: Tier 2 RF auto-trip publish failed:", tripErr);
+              }
+              void notifyRfAnomaly(
+                "critical",
+                guardDecision.subtype,
+                guardDecision.probability,
+                telemetry,
+                guardDecision.tripLine
+              );
+            } else if (guardDecision.shouldAlert && guardDecision.alertSeverity) {
+              void notifyRfAnomaly(
+                guardDecision.alertSeverity,
+                guardDecision.subtype,
+                guardDecision.probability,
+                telemetry,
+                null
+              );
+            }
+          }
 
           // Emit live NILM Power-Plane (delta P vs delta Q) event when step is detected
           if (prediction.nilm_event && prediction.nilm_event.is_event) {
@@ -519,6 +587,58 @@ export const handleMessage = async (
     }
   } catch (error) {
     console.error(`MQTT: failed to handle message on ${incomingTopic}:`, error);
+  }
+};
+
+// Documentation only: Records a WARNING or CRITICAL alert when the Tier 2
+// Random Forest classifier detects an electrical anomaly (and notes automated
+// line isolation when the 4-6 s persistence filter triggers a relay trip).
+const notifyRfAnomaly = async (
+  severity: "warning" | "critical",
+  subtype: string,
+  probability: number,
+  telemetry: TelemetryPayload,
+  trippedLine: TripTargetLine | null
+): Promise<void> => {
+  try {
+    const currentUserId = await getEffectiveIngestUserId();
+    if (currentUserId === null) return;
+    const label = formatSubtypeLabel(subtype);
+    const pct = Math.round(probability * 100);
+    const vText =
+      telemetry.voltage !== undefined ? `${telemetry.voltage.toFixed(1)} V` : "N/A";
+    const iText =
+      telemetry.current !== undefined ? `${telemetry.current.toFixed(2)} A` : "N/A";
+    const wText = `${Math.round(telemetry.watts)} W`;
+
+    const title = trippedLine
+      ? `Tier 2 Auto-Cutoff: ${label}`
+      : `${severity === "critical" ? "Critical" : "Warning"}: ${label}`;
+
+    const lineLabel =
+      trippedLine === "all"
+        ? "all relay lines"
+        : trippedLine === "high"
+          ? "the High-Load Line (30A)"
+          : "";
+
+    const description = trippedLine
+      ? `Random Forest detected a sustained ${label.toLowerCase()} (${pct}% confidence; ${vText}, ${iText}, ${wText}) across the confirmation window and automatically disconnected ${lineLabel}.`
+      : `Random Forest detected a ${label.toLowerCase()} (${pct}% confidence; ${vText}, ${iText}, ${wText}).`;
+
+    const recommendation = trippedLine
+      ? "Inspect connected loads and grid voltage, resolve the fault, then restore power safely from Power Control (3–5 s staggered reconnection)."
+      : "Monitor connected appliances and voltage stability. Use Power Control Emergency Cutoff if the fault escalates.";
+
+    await createAlert(currentUserId, {
+      type: severity,
+      title,
+      description,
+      recommendation,
+      value: telemetry.watts,
+    });
+  } catch (error) {
+    console.error("MQTT: failed to create RF anomaly alert:", error);
   }
 };
 

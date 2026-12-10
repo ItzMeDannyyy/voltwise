@@ -1,3 +1,3 @@
 cluster,voltage_mean,current_mean,current_max,power_mean,power_max,power_min,power_std,energy_delta_wh,frequency_mean,power_factor_mean,anomaly_distance,count,dominant_appliance,interpretation
-0,236.92,0.15,0.17,29.14,33.43,27.35,1.83,0.08,59.91,0.77,1.73,1528,Refrigerator / Smart TV / Small Electronics,Entertainment / Smart TV Load (Refrigerator / Smart TV / Small Electronics)
-1,235.6,3.39,3.6,731.88,773.96,689.95,33.24,4.29,59.94,0.91,3.59,168,Air Conditioner / Rice Cooker,Resistive Cooking Load (Air Conditioner / Rice Cooker)
+0,235.14,2.87,3.7,620.8,808.4,559.96,87.92,3.57,59.96,0.77,4.23,207,Air Conditioner / Electric Iron / Rice Cooker,Resistive Cooking Load (Air Conditioner / Electric Iron / Rice Cooker)
+1,236.83,0.15,0.17,28.2,32.46,26.67,1.67,0.08,59.91,0.75,1.66,1567,Refrigerator / Smart TV / Small Electronics,Entertainment / Smart TV Load (Refrigerator / Smart TV / Small Electronics)

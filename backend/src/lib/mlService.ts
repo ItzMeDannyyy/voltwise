@@ -41,6 +41,17 @@ export interface NILMEvent {
   active_appliances: string[];
 }
 
+export interface RFAnomalyPrediction {
+  model: string;
+  anomaly_probability: number;
+  is_anomaly: boolean;
+  meets_trip_threshold: boolean;
+  trip_threshold: number;
+  suspected_subtype: string;
+  alert_level: "normal" | "warning" | "critical" | string;
+  latency_ms?: number;
+}
+
 export interface MLPrediction {
   cluster: number;
   interpretation: string;
@@ -51,6 +62,7 @@ export interface MLPrediction {
   alert_level: string;
   message: string;
   nilm_event?: NILMEvent;
+  rf_anomaly?: RFAnomalyPrediction | null;
 }
 
 export interface MLTelemetryResponse {
@@ -59,6 +71,7 @@ export interface MLTelemetryResponse {
   readings_in_window?: number;
   prediction?: MLPrediction;
   nilm_event?: NILMEvent;
+  rf_anomaly?: RFAnomalyPrediction | null;
 }
 
 export interface TelemetryReadingInput {
@@ -122,6 +135,9 @@ export const classifyTelemetry = async (
       if (body.nilm_event) {
         body.prediction.nilm_event = body.nilm_event;
       }
+      if (body.rf_anomaly) {
+        body.prediction.rf_anomaly = body.rf_anomaly;
+      }
       return body.prediction;
     }
 
@@ -133,10 +149,29 @@ export const classifyTelemetry = async (
         dominant_appliance: body.nilm_event.dominant_appliance,
         nearest_distance: 0.1,
         distance_threshold: 1.5,
-        is_anomaly: !body.nilm_event.is_match,
-        alert_level: body.nilm_event.is_match ? "normal" : "warning",
+        is_anomaly: body.rf_anomaly?.is_anomaly ?? !body.nilm_event.is_match,
+        alert_level: body.rf_anomaly?.alert_level ?? (body.nilm_event.is_match ? "normal" : "warning"),
         message: `NILM ${body.nilm_event.transition} event detected for ${body.nilm_event.dominant_appliance}.`,
         nilm_event: body.nilm_event,
+        rf_anomaly: body.rf_anomaly ?? null,
+      };
+    }
+
+    // Even during 30s K-Means warmup, surface Random Forest anomaly results immediately
+    if (body.rf_anomaly) {
+      return {
+        cluster: 0,
+        interpretation: "Warming up (Random Forest active)",
+        dominant_appliance: "Unknown",
+        nearest_distance: 0,
+        distance_threshold: 1.5,
+        is_anomaly: body.rf_anomaly.is_anomaly,
+        alert_level: body.rf_anomaly.alert_level,
+        message: body.rf_anomaly.is_anomaly
+          ? `Random Forest detected ${body.rf_anomaly.suspected_subtype} (${Math.round(body.rf_anomaly.anomaly_probability * 100)}%).`
+          : "Normal electrical telemetry (Random Forest).",
+        nilm_event: body.nilm_event,
+        rf_anomaly: body.rf_anomaly,
       };
     }
     return null;
@@ -252,7 +287,7 @@ const APPLIANCE_PROFILES: ApplianceSearchProfile[] = [
       "heater", "heating", "induction",
     ],
     categoryKeywords: ["kettle", "heating", "water heater", "beverage", "kitchen"],
-    excludeKeywords: ["fridge", "refrigerator", "ref", "freezer", "microwave", "oven", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop", "rice cooker"],
+    excludeKeywords: ["fridge", "refrigerator", "ref", "freezer", "microwave", "oven", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop", "rice cooker", "iron", "electric iron", "flat iron", "steam iron", "plantsa"],
     typicalWatts: 1850,
   },
   {
@@ -264,8 +299,24 @@ const APPLIANCE_PROFILES: ApplianceSearchProfile[] = [
       "hanabishi", "kyowa", "imarflex",
     ],
     categoryKeywords: ["cooking", "rice cooker", "kitchen"],
-    excludeKeywords: ["kettle", "water kettle", "electric kettle", "fridge", "refrigerator", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop", "fan", "tv", "television"],
+    excludeKeywords: ["kettle", "water kettle", "electric kettle", "fridge", "refrigerator", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop", "fan", "tv", "television", "iron", "electric iron", "flat iron", "steam iron", "plantsa"],
     typicalWatts: 540,
+  },
+  {
+    canonical: "Electric Iron",
+    dominantKeywords: ["electric iron", "flat iron", "steam iron", "iron", "plantsa", "ironing"],
+    nameKeywords: [
+      "iron", "electric iron", "flat iron", "flatiron", "steam iron", "dry iron",
+      "clothes iron", "garment steamer", "steamer iron", "pressing iron",
+      "plantsa", "plancha",
+    ],
+    categoryKeywords: ["iron", "ironing", "laundry", "garment care"],
+    excludeKeywords: [
+      "kettle", "water kettle", "electric kettle", "rice cooker",
+      "fridge", "refrigerator", "aircon", "air conditioner",
+      "light", "bulb", "lamp", "phone", "laptop", "fan", "tv", "television",
+    ],
+    typicalWatts: 960,
   },
   {
     canonical: "Electric Fan",

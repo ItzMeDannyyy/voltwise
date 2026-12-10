@@ -83,6 +83,8 @@ def auto_label_cluster(row: pd.Series, dominant_appliance: Optional[str] = None)
         return f"High Inrush / Peak Surge{app_tag}"
     elif "rice cooker" in app_lower:
         return f"Resistive Cooking Load{app_tag}"
+    elif "iron" in app_lower:
+        return f"Thermostat Heating / Iron Load{app_tag}"
     elif "kettle" in app_lower or "heat" in app_lower:
         return f"High Resistive / Heating Load{app_tag}"
     elif power > 500:
@@ -219,6 +221,8 @@ def train(
                             clean_names.append("Electric Fan")
                         elif "tv" in n_lower or "television" in n_lower:
                             clean_names.append("Smart TV")
+                        elif "iron" in n_lower or "plantsa" in n_lower:
+                            clean_names.append("Electric Iron")
                         elif "kettle" in n_lower:
                             clean_names.append("Electric Kettle")
                         else:
@@ -246,6 +250,8 @@ def train(
                         dominant_apps[c] = "Electric Fan"
                     elif "tv" in n_lower or "television" in n_lower:
                         dominant_apps[c] = "Smart TV"
+                    elif "iron" in n_lower or "plantsa" in n_lower:
+                        dominant_apps[c] = "Electric Iron"
                     elif "kettle" in n_lower:
                         dominant_apps[c] = "Electric Kettle"
                     else:

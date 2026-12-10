@@ -42,6 +42,7 @@ CLUSTER_COLORS: List[str] = [
 APPLIANCE_COLORS: Dict[str, str] = {
     "Air Conditioner": "#1f77b4",
     "Electric Fan": "#17becf",
+    "Electric Iron": "#0f766e",
     "Electric Kettle": "#d62728",
     "Laptop": "#9467bd",
     "Light Bulb": "#bcbd22",
@@ -54,6 +55,7 @@ APPLIANCE_COLORS: Dict[str, str] = {
 SESSION_SECONDARY_COLORS: Dict[str, str] = {
     "Air Conditioner": "#5da5da",
     "Electric Fan": "#6dd5ed",
+    "Electric Iron": "#2dd4bf",
     "Electric Kettle": "#f15854",
     "Laptop": "#b276b2",
     "Light Bulb": "#d4d44d",
@@ -347,6 +349,8 @@ def plot_nilm_power_plane(
     # Label offsets tuned for readability
     full_label_offsets = {
         "Air Conditioner": (-120, 95),
+        "Electric Iron (Mode 1)": (65, 115),
+        "Electric Iron (Mode 2)": (-55, 125),
         "Electric Kettle": (-220, 75),
         "Rice Cooker": (35, 55),
         "Refrigerator (Mode 2)": (45, -75),

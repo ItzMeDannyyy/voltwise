@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2060 1607" width="2060" height="1607">
+  <defs>
+    <style>
+      .main-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 0.6px; }
+      .main-sub { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 500; font-size: 13.5px; }
+      .stage-pill { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 14.5px; letter-spacing: 0.9px; fill: #FFFFFF; }
+      .subtrack-lbl { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; }
+      .code-pill { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 11px; fill: #FFFFFF; }
+      .card-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 700; font-size: 13.5px; }
+      .card-sub { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 600; font-size: 11px; font-style: italic; }
+      .bullet-text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 400; font-size: 12px; fill: #334155; }
+      .arrow-label { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 700; font-size: 10.5px; }
+      .fb-title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0.5px; }
+      .fb-text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 500; font-size: 12px; fill: #312E81; }
+      .legend-text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-weight: 600; font-size: 11.5px; fill: #334155; }
+    </style>
+
+    <filter id="laneShadow" x="-2%" y="-2%" width="104%" height="106%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="cardShadow" x="-3%" y="-3%" width="106%" height="108%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#B45309"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#047857"/>
+    </marker>
+    <marker id="arr-indigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#4338CA"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="2060" height="1607" fill="#FFFFFF"/><rect x="10" y="10" width="2040" height="1587" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+<text x="1030.0" y="48" text-anchor="middle" class="main-title" fill="#0F172A">VOLTWISE CONCEPTUAL FRAMEWORK (INPUT–PROCESS–OUTPUT MODEL)</text><text x="1030.0" y="70" text-anchor="middle" class="main-sub" fill="#64748B">Context-Grouped Architecture for Real-Time Telemetry, Non-Intrusive Load Monitoring (NILM), Anomaly Detection &amp; Dual-Tier Automated Protection</text>
+<rect x="50" y="88" width="412" height="34" rx="17" fill="#1D4ED8"/><text x="256.0" y="110" text-anchor="middle" class="stage-pill">1. INPUT  (DATA, HARDWARE &amp; CONFIG)</text><rect x="532" y="88" width="956" height="34" rx="17" fill="#B45309"/><text x="1010.0" y="110" text-anchor="middle" class="stage-pill">2. PROCESS  (EDGE, CLOUD, STORAGE, ML &amp; PROTECTION)</text><rect x="1574" y="88" width="444" height="34" rx="17" fill="#047857"/><text x="1796.0" y="110" text-anchor="middle" class="stage-pill">3. OUTPUT  (UI, LOCAL DISPLAY &amp; ACTUATION)</text>
+<path d="M 468 105 L 524 105" fill="none" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<path d="M 1494 105 L 1566 105" fill="none" stroke="#0F172A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-slate)"/>
+<rect x="50" y="136" width="412" height="1295" rx="16" fill="#EFF6FF" stroke="#93C5FD" stroke-width="2" filter="url(#laneShadow)"/><rect x="532" y="136" width="956" height="1295" rx="16" fill="#FFFBEB" stroke="#FCD34D" stroke-width="2" filter="url(#laneShadow)"/><rect x="1574" y="136" width="444" height="1295" rx="16" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="2" filter="url(#laneShadow)"/>
+<text x="770.0" y="158" text-anchor="middle" class="subtrack-lbl" fill="#78350F">A. EDGE EXECUTION, SECURE TRANSPORT &amp; PROTECTION</text><text x="1250.0" y="158" text-anchor="middle" class="subtrack-lbl" fill="#78350F">B. CLOUD BACKEND, PERSISTENCE &amp; ML/NILM ENGINE</text><line x1="1010.0" y1="168" x2="1010.0" y2="1329" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4,5" opacity="0.45"/>
+<g class="card"><rect x="66" y="186" width="380" height="256" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 78 186 L 434 186 Q 446 186 446 198 L 446 226 L 66 226 L 66 198 Q 66 186 78 186 Z" fill="#DBEAFE"/><line x1="66" y1="226" x2="446" y2="226" stroke="#93C5FD" stroke-width="1"/>
+<rect x="78" y="195" width="34" height="22" rx="6" fill="#1D4ED8"/><text x="95.0" y="210" text-anchor="middle" class="code-pill">I1</text><text x="122" y="211" class="card-title" fill="#0F172A">Hardware Sensing &amp; Power Pipeline</text>
+<text x="80" y="244" class="card-sub" fill="#1D4ED8">Physical Acquisition &amp; Isolation Layer</text>
+<circle cx="84" cy="261" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="265" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Sensors:</tspan> Dual PZEM-004T v3.0 modules</text>
+<text x="94" y="283.0" class="bullet-text">(Low-Load &amp; High-Load lines) at protected</text>
+<text x="94" y="301.0" class="bullet-text">branch entrance</text>
+<circle cx="84" cy="321.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="325.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Current Probe:</tspan> SCT-013 split-core CT clamps</text>
+<text x="94" y="343.5" class="bullet-text">for non-invasive AC current sensing</text>
+<circle cx="84" cy="364.0" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="368.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Power &amp; Interface:</tspan> Isolated HLK-PM01 (220V AC</text>
+<text x="94" y="386.0" class="bullet-text">to 5V DC) &amp; Bidirectional Logic Level</text>
+<text x="94" y="404.0" class="bullet-text">Converter (LLC)</text>
+</g>
+<g class="card"><rect x="66" y="484" width="380" height="263" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 78 484 L 434 484 Q 446 484 446 496 L 446 524 L 66 524 L 66 496 Q 66 484 78 484 Z" fill="#DBEAFE"/><line x1="66" y1="524" x2="446" y2="524" stroke="#93C5FD" stroke-width="1"/>
+<rect x="78" y="493" width="34" height="22" rx="6" fill="#1D4ED8"/><text x="95.0" y="508" text-anchor="middle" class="code-pill">I2</text><text x="122" y="509" class="card-title" fill="#0F172A">AC Power Entrance Telemetry</text>
+<text x="80" y="542" class="card-sub" fill="#1D4ED8">Real-Time 6-Parameter Electrical Stream</text>
+<circle cx="84" cy="559" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="563" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Line Metrics:</tspan> RMS Voltage (V) &amp; RMS Current</text>
+<text x="94" y="581.0" class="bullet-text">(I)</text>
+<circle cx="84" cy="601.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="605.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Power &amp; Energy:</tspan> Active Power (P, Watts) &amp;</text>
+<text x="94" y="623.5" class="bullet-text">Cumulative Energy (kWh)</text>
+<circle cx="84" cy="644.0" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="648.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Power Quality:</tspan> Grid Frequency (f, 60 Hz) &amp;</text>
+<text x="94" y="666.0" class="bullet-text">Power Factor (PF)</text>
+<circle cx="84" cy="686.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="690.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Scope:</tspan> Whole-branch aggregate + per-line</text>
+<text x="94" y="708.5" class="bullet-text">(High/Low) telemetry</text>
+</g>
+<g class="card"><rect x="66" y="781" width="380" height="299" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 78 781 L 434 781 Q 446 781 446 793 L 446 821 L 66 821 L 66 793 Q 66 781 78 781 Z" fill="#DBEAFE"/><line x1="66" y1="821" x2="446" y2="821" stroke="#93C5FD" stroke-width="1"/>
+<rect x="78" y="790" width="34" height="22" rx="6" fill="#1D4ED8"/><text x="95.0" y="805" text-anchor="middle" class="code-pill">I3</text><text x="122" y="806" class="card-title" fill="#0F172A">User Config, Tariff &amp; Control Inputs</text>
+<text x="80" y="839" class="card-sub" fill="#1D4ED8">Account Settings, Safety Rules &amp; Manual Actions</text>
+<circle cx="84" cy="856" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="860" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Utility Tariff:</tspan> Local MERALCO rate (PHP/kWh,</text>
+<text x="94" y="878.0" class="bullet-text">default 10.50, effectiveFrom timestamped)</text>
+<circle cx="84" cy="898.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="902.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Safety Thresholds:</tspan> Dynamic over-power limits</text>
+<text x="94" y="920.5" class="bullet-text">(3000W / 5500W) &amp; auto-shutdown countdown</text>
+<text x="94" y="938.5" class="bullet-text">timer</text>
+<circle cx="84" cy="959.0" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="963.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Provisioning &amp; Registry:</tspan> SoftAP Wi-Fi</text>
+<text x="94" y="981.0" class="bullet-text">credentials &amp; virtual appliance inventory /</text>
+<text x="94" y="999.0" class="bullet-text">room metadata</text>
+<circle cx="84" cy="1019.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="1023.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Manual Commands:</tspan> Remote Master / High-Load /</text>
+<text x="94" y="1041.5" class="bullet-text">Low-Load toggle &amp; emergency cutoff triggers</text>
+</g>
+<g class="card"><rect x="66" y="1114" width="380" height="281" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 78 1114 L 434 1114 Q 446 1114 446 1126 L 446 1154 L 66 1154 L 66 1126 Q 66 1114 78 1114 Z" fill="#DBEAFE"/><line x1="66" y1="1154" x2="446" y2="1154" stroke="#93C5FD" stroke-width="1"/>
+<rect x="78" y="1123" width="34" height="22" rx="6" fill="#1D4ED8"/><text x="95.0" y="1138" text-anchor="middle" class="code-pill">I4</text><text x="122" y="1139" class="card-title" fill="#0F172A">Ground-Truth &amp; Profiling Reference</text>
+<text x="80" y="1172" class="card-sub" fill="#1D4ED8">Calibration, Labeling &amp; Evaluation Benchmarks</text>
+<circle cx="84" cy="1189" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="1193" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Reference Meters:</tspan> Time-synced inline digital</text>
+<text x="94" y="1211.0" class="bullet-text">power meters &amp; calibrated True-RMS multimeter</text>
+<circle cx="84" cy="1231.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="1235.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Event Ground Truth:</tspan> NTP-synchronized</text>
+<text x="94" y="1253.5" class="bullet-text">appliance switching logs (ON/OFF timestamps)</text>
+<circle cx="84" cy="1274.0" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="1278.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Appliance Baselines:</tspan> 5 isolated signatures</text>
+<text x="94" y="1296.0" class="bullet-text">(AC, Refrigerator, Water Pump, Smart TV, Rice</text>
+<text x="94" y="1314.0" class="bullet-text">Cooker)</text>
+<circle cx="84" cy="1334.5" r="3.2" fill="#1D4ED8"/>
+<text x="94" y="1338.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Fault Scenarios:</tspan> Labeled normal &amp; abnormal</text>
+<text x="94" y="1356.5" class="bullet-text">events (overload, sag, swell, rogue load)</text>
+</g>
+<g class="card"><rect x="572" y="204" width="396" height="335" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 584 204 L 956 204 Q 968 204 968 216 L 968 244 L 572 244 L 572 216 Q 572 204 584 204 Z" fill="#FEF3C7"/><line x1="572" y1="244" x2="968" y2="244" stroke="#FCD34D" stroke-width="1"/>
+<rect x="584" y="213" width="34" height="22" rx="6" fill="#B45309"/><text x="601.0" y="228" text-anchor="middle" class="code-pill">P1</text><text x="628" y="229" class="card-title" fill="#0F172A">ESP32 Edge Firmware &amp; Conditioning</text>
+<text x="586" y="262" class="card-sub" fill="#B45309">Real-Time Embedded Acquisition &amp; Resilience</text>
+<circle cx="590" cy="279" r="3.2" fill="#B45309"/>
+<text x="600" y="283" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Modbus-RTU Polling:</tspan> Dual UART reads (Serial2</text>
+<text x="600" y="301.0" class="bullet-text">Low / Serial1 High) every 2 s (0.5 Hz) with</text>
+<text x="600" y="319.0" class="bullet-text">retry</text>
+<circle cx="590" cy="339.5" r="3.2" fill="#B45309"/>
+<text x="600" y="343.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Signal Filtering:</tspan> Parasitic offset tare (3.7 W)</text>
+<text x="600" y="361.5" class="bullet-text">&amp; idle noise deadband (4.5 W) zero-clamping</text>
+<circle cx="590" cy="382.0" r="3.2" fill="#B45309"/>
+<text x="600" y="386.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Time &amp; Setup:</tspan> NTP epoch sync, SoftAP captive</text>
+<text x="600" y="404.0" class="bullet-text">portal (192.168.4.1), NVS flash &amp; GPIO 0</text>
+<text x="600" y="422.0" class="bullet-text">factory reset</text>
+<circle cx="590" cy="442.5" r="3.2" fill="#B45309"/>
+<text x="600" y="446.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Hybrid Boot Fail-Safe:</tspan> 15 s Wi-Fi connect</text>
+<text x="600" y="464.5" class="bullet-text">window; falls back to Autonomous Mode so house</text>
+<text x="600" y="482.5" class="bullet-text">stays lit</text>
+</g>
+<g class="card"><rect x="572" y="595" width="396" height="274" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 584 595 L 956 595 Q 968 595 968 607 L 968 635 L 572 635 L 572 607 Q 572 595 584 595 Z" fill="#FEF3C7"/><line x1="572" y1="635" x2="968" y2="635" stroke="#FCD34D" stroke-width="1"/>
+<rect x="584" y="604" width="34" height="22" rx="6" fill="#B45309"/><text x="601.0" y="619" text-anchor="middle" class="code-pill">P2</text><text x="628" y="620" class="card-title" fill="#0F172A">Secure Cloud Broker (HiveMQ MQTT)</text>
+<text x="586" y="653" class="card-sub" fill="#B45309">Encrypted Bidirectional IoT Transport Layer</text>
+<circle cx="590" cy="670" r="3.2" fill="#B45309"/>
+<text x="600" y="674" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Telemetry Uplink:</tspan> Encrypted TLS MQTT (Port</text>
+<text x="600" y="692.0" class="bullet-text">8883) publishing 2 s JSON payloads + LWT</text>
+<text x="600" y="710.0" class="bullet-text">(online/offline)</text>
+<circle cx="590" cy="730.5" r="3.2" fill="#B45309"/>
+<text x="600" y="734.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Live App Stream:</tspan> Direct read-only WSS (Port</text>
+<text x="600" y="752.5" class="bullet-text">8884) subscription for sub-second dashboard</text>
+<text x="600" y="770.5" class="bullet-text">updates</text>
+<circle cx="590" cy="791.0" r="3.2" fill="#B45309"/>
+<text x="600" y="795.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Bidirectional Control:</tspan> Routes relay/set,</text>
+<text x="600" y="813.0" class="bullet-text">safety/set &amp; countdown/set commands; confirms</text>
+<text x="600" y="831.0" class="bullet-text">via relay/state</text>
+</g>
+<g class="card"><rect x="572" y="925" width="396" height="396" rx="12" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 584 925 L 956 925 Q 968 925 968 937 L 968 965 L 572 965 L 572 937 Q 572 925 584 925 Z" fill="#FEF2F2"/><line x1="572" y1="965" x2="968" y2="965" stroke="#FCA5A5" stroke-width="1"/>
+<rect x="584" y="934" width="34" height="22" rx="6" fill="#DC2626"/><text x="601.0" y="949" text-anchor="middle" class="code-pill">P3</text><text x="628" y="950" class="card-title" fill="#0F172A">Dual-Tier Protection &amp; Sequencing</text>
+<text x="586" y="983" class="card-sub" fill="#DC2626">Autonomous Edge Fail-Safe + ML Confirmation</text>
+<circle cx="590" cy="1000" r="3.2" fill="#DC2626"/>
+<text x="600" y="1004" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Tier 1 (Edge Fail-Safe):</tspan> Deterministic</text>
+<text x="600" y="1022.0" class="bullet-text">time-current inrush curve &amp; immediate</text>
+<text x="600" y="1040.0" class="bullet-text">over-power cutoff (&lt; 100 ms), active even</text>
+<text x="600" y="1058.0" class="bullet-text">offline</text>
+<circle cx="590" cy="1078.5" r="3.2" fill="#DC2626"/>
+<text x="600" y="1082.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Tier 2 (Cloud/ML Trip):</tspan> Triggered when anomaly</text>
+<text x="600" y="1100.5" class="bullet-text">probability &gt;= 85% persists across 4–6 s filter</text>
+<text x="600" y="1118.5" class="bullet-text">window (2–3 cycles)</text>
+<circle cx="590" cy="1139.0" r="3.2" fill="#DC2626"/>
+<text x="600" y="1143.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Tiered Load Shedding:</tspan> Disconnects High-Load</text>
+<text x="600" y="1161.0" class="bullet-text">line first during overloads while keeping</text>
+<text x="600" y="1179.0" class="bullet-text">Low-Load powered</text>
+<circle cx="590" cy="1199.5" r="3.2" fill="#DC2626"/>
+<text x="600" y="1203.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Staggered Reconnection:</tspan> Energizes Low-Load</text>
+<text x="600" y="1221.5" class="bullet-text">first, then High-Load after 3–5 s delay to</text>
+<text x="600" y="1239.5" class="bullet-text">suppress inrush spikes</text>
+<circle cx="590" cy="1260.0" r="3.2" fill="#DC2626"/>
+<text x="600" y="1264.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Auto-Shutdown:</tspan> Optional configurable load</text>
+<text x="600" y="1282.0" class="bullet-text">countdown cutoff</text>
+</g>
+<g class="card"><rect x="1052" y="204" width="396" height="335" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 1064 204 L 1436 204 Q 1448 204 1448 216 L 1448 244 L 1052 244 L 1052 216 Q 1052 204 1064 204 Z" fill="#FEF3C7"/><line x1="1052" y1="244" x2="1448" y2="244" stroke="#FCD34D" stroke-width="1"/>
+<rect x="1064" y="213" width="34" height="22" rx="6" fill="#B45309"/><text x="1081.0" y="228" text-anchor="middle" class="code-pill">P4</text><text x="1108" y="229" class="card-title" fill="#0F172A">Node.js / Express 5 Backend &amp; Auth</text>
+<text x="1066" y="262" class="card-sub" fill="#B45309">REST API, Ingestion, Billing &amp; Security</text>
+<circle cx="1070" cy="279" r="3.2" fill="#B45309"/>
+<text x="1080" y="283" class="bullet-text"><tspan font-weight="700" fill="#0F172A">MQTT Ingest &amp; Energy:</tspan> Persists 2 s readings &amp;</text>
+<text x="1080" y="301.0" class="bullet-text">computes incremental activeDeltaKwh (prevents</text>
+<text x="1080" y="319.0" class="bullet-text">odometer drift)</text>
+<circle cx="1070" cy="339.5" r="3.2" fill="#B45309"/>
+<text x="1080" y="343.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Security &amp; Auth:</tspan> JWT (7-day) + bcrypt,</text>
+<text x="1080" y="361.5" class="bullet-text">revocable multi-session (sid) tracking &amp;</text>
+<text x="1080" y="379.5" class="bullet-text">biometric app-lock support</text>
+<circle cx="1070" cy="400.0" r="3.2" fill="#B45309"/>
+<text x="1080" y="404.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Analytics &amp; Billing:</tspan> Unified time-range engine</text>
+<text x="1080" y="422.0" class="bullet-text">(Day/Week/Month/Cycle) &amp; MERALCO tariff cost</text>
+<text x="1080" y="440.0" class="bullet-text">projection</text>
+<circle cx="1070" cy="460.5" r="3.2" fill="#B45309"/>
+<text x="1080" y="464.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Detection &amp; Export:</tspan> EMA step-change new-load</text>
+<text x="1080" y="482.5" class="bullet-text">detector, appliance collection controller &amp;</text>
+<text x="1080" y="500.5" class="bullet-text">CSV/JSON export</text>
+</g>
+<g class="card"><rect x="1052" y="595" width="396" height="274" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 1064 595 L 1436 595 Q 1448 595 1448 607 L 1448 635 L 1052 635 L 1052 607 Q 1052 595 1064 595 Z" fill="#FEF3C7"/><line x1="1052" y1="635" x2="1448" y2="635" stroke="#FCD34D" stroke-width="1"/>
+<rect x="1064" y="604" width="34" height="22" rx="6" fill="#B45309"/><text x="1081.0" y="619" text-anchor="middle" class="code-pill">P5</text><text x="1108" y="620" class="card-title" fill="#0F172A">PostgreSQL + Prisma 7 Persistence</text>
+<text x="1066" y="653" class="card-sub" fill="#B45309">Relational &amp; Time-Series Data Tier</text>
+<circle cx="1070" cy="670" r="3.2" fill="#B45309"/>
+<text x="1080" y="674" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Dual-Use Time-Series:</tspan> EnergyReading stores both</text>
+<text x="1080" y="692.0" class="bullet-text">whole-home aggregate (deviceId=null) &amp;</text>
+<text x="1080" y="710.0" class="bullet-text">per-appliance rows</text>
+<circle cx="1070" cy="730.5" r="3.2" fill="#B45309"/>
+<text x="1080" y="734.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Core Models:</tspan> User, Session, Room, Device,</text>
+<text x="1080" y="752.5" class="bullet-text">Tariff, BillingPeriod &amp; Alert with composite</text>
+<text x="1080" y="770.5" class="bullet-text">timestamp indexes</text>
+<circle cx="1070" cy="791.0" r="3.2" fill="#B45309"/>
+<text x="1080" y="795.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Media &amp; Labeling:</tspan> Stores labeled appliance</text>
+<text x="1080" y="813.0" class="bullet-text">training sessions &amp; uploaded device photos</text>
+<text x="1080" y="831.0" class="bullet-text">(/uploads)</text>
+</g>
+<g class="card"><rect x="1052" y="925" width="396" height="396" rx="12" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 1064 925 L 1436 925 Q 1448 925 1448 937 L 1448 965 L 1052 965 L 1052 937 Q 1052 925 1064 925 Z" fill="#FEF3C7"/><line x1="1052" y1="965" x2="1448" y2="965" stroke="#FCD34D" stroke-width="1"/>
+<rect x="1064" y="934" width="34" height="22" rx="6" fill="#B45309"/><text x="1081.0" y="949" text-anchor="middle" class="code-pill">P6</text><text x="1108" y="950" class="card-title" fill="#0F172A">Python FastAPI ML &amp; NILM Service</text>
+<text x="1066" y="983" class="card-sub" fill="#B45309">Decoupled Disaggregation &amp; Anomaly Engine</text>
+<circle cx="1070" cy="1000" r="3.2" fill="#B45309"/>
+<text x="1080" y="1004" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Feature Extraction:</tspan> 30 s sliding window</text>
+<text x="1080" y="1022.0" class="bullet-text">computing 10 electrical features + temporal</text>
+<text x="1080" y="1040.0" class="bullet-text">deltas (ΔP, ΔQ, ΔI, S)</text>
+<circle cx="1070" cy="1060.5" r="3.2" fill="#B45309"/>
+<text x="1080" y="1064.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">K-Means NILM:</tspan> Unsupervised clustering +</text>
+<text x="1080" y="1082.5" class="bullet-text">Power-Plane (ΔP, ΔQ) centroid matching for 5</text>
+<text x="1080" y="1100.5" class="bullet-text">target appliances</text>
+<circle cx="1070" cy="1121.0" r="3.2" fill="#B45309"/>
+<text x="1080" y="1125.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Random Forest Anomaly:</tspan> Supervised classifier</text>
+<text x="1080" y="1143.0" class="bullet-text">detecting overload, voltage sag (&lt;200V), swell</text>
+<text x="1080" y="1161.0" class="bullet-text">(&gt;245V) &amp; rogue loads</text>
+<circle cx="1070" cy="1181.5" r="3.2" fill="#B45309"/>
+<text x="1080" y="1185.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Distance Guardrail:</tspan> 95th-percentile Euclidean</text>
+<text x="1080" y="1203.5" class="bullet-text">distance threshold &amp; auto-alert for</text>
+<text x="1080" y="1221.5" class="bullet-text">unregistered appliances</text>
+<circle cx="1070" cy="1242.0" r="3.2" fill="#B45309"/>
+<text x="1080" y="1246.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Validation:</tspan> Session-based 70/15/15 split;</text>
+<text x="1080" y="1264.0" class="bullet-text">evaluated via MAE, NDE &amp; F1-Score</text>
+</g>
+<g class="card"><rect x="1590" y="186" width="412" height="438" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 1602 186 L 1990 186 Q 2002 186 2002 198 L 2002 226 L 1590 226 L 1590 198 Q 1590 186 1602 186 Z" fill="#D1FAE5"/><line x1="1590" y1="226" x2="2002" y2="226" stroke="#6EE7B7" stroke-width="1"/>
+<rect x="1602" y="195" width="34" height="22" rx="6" fill="#047857"/><text x="1619.0" y="210" text-anchor="middle" class="code-pill">O1</text><text x="1646" y="211" class="card-title" fill="#0F172A">Mobile Dashboard UI (Expo React Native)</text>
+<text x="1604" y="244" class="card-sub" fill="#047857">Cross-Platform Monitoring, Analytics &amp; Control</text>
+<circle cx="1608" cy="261" r="3.2" fill="#047857"/>
+<text x="1618" y="265" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Live Telemetry Grid:</tspan> Real-time V, I, P, kWh, f &amp;</text>
+<text x="1618" y="283.0" class="bullet-text">PF gauges via WSS with 10 s stale detection</text>
+<circle cx="1608" cy="303.5" r="3.2" fill="#047857"/>
+<text x="1618" y="307.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Usage Analytics:</tspan> Multi-line history charts</text>
+<text x="1618" y="325.5" class="bullet-text">(Day/Week/Month/Cycle), category donut &amp;</text>
+<text x="1618" y="343.5" class="bullet-text">electrical health stats</text>
+<circle cx="1608" cy="364.0" r="3.2" fill="#047857"/>
+<text x="1618" y="368.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">NILM &amp; Device Registry:</tspan> Estimated 5-appliance</text>
+<text x="1618" y="386.0" class="bullet-text">usage/states, photo cards &amp; one-tap unregistered</text>
+<text x="1618" y="404.0" class="bullet-text">load registration</text>
+<circle cx="1608" cy="424.5" r="3.2" fill="#047857"/>
+<text x="1618" y="428.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Alerts &amp; Safety:</tspan> Severity feed</text>
+<text x="1618" y="446.5" class="bullet-text">(Critical/Warning/Info), AnomalyModal &amp; one-tap</text>
+<text x="1618" y="464.5" class="bullet-text">Emergency Cutoff</text>
+<circle cx="1608" cy="485.0" r="3.2" fill="#047857"/>
+<text x="1618" y="489.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Billing &amp; Projections:</tspan> Estimated monthly bill</text>
+<text x="1618" y="507.0" class="bullet-text">(PHP) using active MERALCO tariff &amp; daily burn</text>
+<text x="1618" y="525.0" class="bullet-text">rate</text>
+<circle cx="1608" cy="545.5" r="3.2" fill="#047857"/>
+<text x="1618" y="549.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Control &amp; Utilities:</tspan> Dual-line Power Control</text>
+<text x="1618" y="567.5" class="bullet-text">modal, Wi-Fi provisioning wizard, link diagnostics</text>
+<text x="1618" y="585.5" class="bullet-text">&amp; CSV/JSON export</text>
+</g>
+<g class="card"><rect x="1590" y="660" width="412" height="196" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 1602 660 L 1990 660 Q 2002 660 2002 672 L 2002 700 L 1590 700 L 1590 672 Q 1590 660 1602 660 Z" fill="#D1FAE5"/><line x1="1590" y1="700" x2="2002" y2="700" stroke="#6EE7B7" stroke-width="1"/>
+<rect x="1602" y="669" width="34" height="22" rx="6" fill="#047857"/><text x="1619.0" y="684" text-anchor="middle" class="code-pill">O2</text><text x="1646" y="685" class="card-title" fill="#0F172A">On-Device Display (ST7789 TFT LCD)</text>
+<text x="1604" y="718" class="card-sub" fill="#047857">Local Enclosure Readout (Works Offline)</text>
+<circle cx="1608" cy="735" r="3.2" fill="#047857"/>
+<text x="1618" y="739" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Live Hardware Screen:</tspan> 240×320 SPI TFT displaying</text>
+<text x="1618" y="757.0" class="bullet-text">real-time Voltage, Current, Active Power &amp; Energy</text>
+<circle cx="1608" cy="777.5" r="3.2" fill="#047857"/>
+<text x="1618" y="781.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Local Diagnostics:</tspan> Shows active relay line states,</text>
+<text x="1618" y="799.5" class="bullet-text">Wi-Fi / Autonomous Mode status &amp; trip fault</text>
+<text x="1618" y="817.5" class="bullet-text">indicators</text>
+</g>
+<g class="card"><rect x="1590" y="892" width="412" height="378" rx="12" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.6" filter="url(#cardShadow)"/><path d="M 1602 892 L 1990 892 Q 2002 892 2002 904 L 2002 932 L 1590 932 L 1590 904 Q 1590 892 1602 892 Z" fill="#D1FAE5"/><line x1="1590" y1="932" x2="2002" y2="932" stroke="#6EE7B7" stroke-width="1"/>
+<rect x="1602" y="901" width="34" height="22" rx="6" fill="#047857"/><text x="1619.0" y="916" text-anchor="middle" class="code-pill">O3</text><text x="1646" y="917" class="card-title" fill="#0F172A">Clustered Dual-Line Physical Control</text>
+<text x="1604" y="950" class="card-sub" fill="#047857">Hardware Circuit Isolation &amp; Restoration</text>
+<circle cx="1608" cy="967" r="3.2" fill="#047857"/>
+<text x="1618" y="971" class="bullet-text"><tspan font-weight="700" fill="#0F172A">High-Load Line (2× 30A Relays):</tspan> Isolates heavy</text>
+<text x="1618" y="989.0" class="bullet-text">inductive loads (Air Conditioner, Refrigerator,</text>
+<text x="1618" y="1007.0" class="bullet-text">Water Pump)</text>
+<circle cx="1608" cy="1027.5" r="3.2" fill="#047857"/>
+<text x="1618" y="1031.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Low-Load Line (2× 10A Relays):</tspan> Controls electronic</text>
+<text x="1618" y="1049.5" class="bullet-text">&amp; resistive loads (Smart TV, Rice Cooker,</text>
+<text x="1618" y="1067.5" class="bullet-text">Lighting/Chargers)</text>
+<circle cx="1608" cy="1088.0" r="3.2" fill="#047857"/>
+<text x="1618" y="1092.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Tiered Load Shedding:</tspan> Drops High-Load branch first</text>
+<text x="1618" y="1110.0" class="bullet-text">during overloads to preserve essential Low-Load</text>
+<text x="1618" y="1128.0" class="bullet-text">circuits</text>
+<circle cx="1608" cy="1148.5" r="3.2" fill="#047857"/>
+<text x="1618" y="1152.5" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Staggered Reconnection:</tspan> Sequential 3–5 s relay</text>
+<text x="1618" y="1170.5" class="bullet-text">restoration preventing cumulative inrush breaker</text>
+<text x="1618" y="1188.5" class="bullet-text">trips</text>
+<circle cx="1608" cy="1209.0" r="3.2" fill="#047857"/>
+<text x="1618" y="1213.0" class="bullet-text"><tspan font-weight="700" fill="#0F172A">Auto-Shutdown Cutoff:</tspan> Physical circuit disconnect</text>
+<text x="1618" y="1231.0" class="bullet-text">upon timer expiry or hard fail-safe trip</text>
+</g>
+<rect x="50" y="1473" width="1968" height="90" rx="14" fill="#EEF2FF" stroke="#A5B4FC" stroke-width="2" filter="url(#cardShadow)"/><rect x="66" y="1487" width="252" height="26" rx="13" fill="#4338CA"/><text x="192" y="1504" text-anchor="middle" class="code-pill">CLOSED-LOOP FEEDBACK &amp; CONTROL</text><text x="334" y="1504" class="fb-title" fill="#4338CA">Bidirectional Telemetry, Remote User Commands &amp; Autonomous Protection Reconciliation</text><text x="68" y="1533" class="fb-text">• User Control Loop (O1 → I3 → P4 → P2 → P3 → O3): Remote Master/Dual-Line toggles, emergency cutoffs, tariff updates &amp; threshold rules reconcile with hardware relay/state.</text><text x="68" y="1552" class="fb-text">• Autonomous Safety Loop (O3 ↔ P3 ↔ P1): Physical fail-safe trips, tiered load shedding &amp; 3–5 s staggered reconnection states feed back to O1 Mobile App &amp; O2 TFT LCD.</text>
+<path d="M 256.0 442 L 256.0 481" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<rect x="228.8" y="452.5" width="54.4" height="21" rx="5" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1" opacity="0.98"/><text x="256.0" y="466.5" text-anchor="middle" class="arrow-label" fill="#1D4ED8">Senses</text>
+<path d="M 446 610.24 L 498 610.24 L 498 314 L 569 314" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-blue)"/>
+<rect x="467.6" y="451.6" width="60.8" height="21" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1" opacity="0.98"/><text x="498.0" y="465.6" text-anchor="middle" class="arrow-label" fill="#1D4ED8">UART 2s</text>
+<path d="M 446 314.0 L 498 314.0 L 498 314" fill="none" stroke="#1D4ED8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 446 876 L 484 876 L 484 567 L 1022 567 L 1022 493 L 1049 493" fill="none" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-indigo)"/>
+<rect x="789.4" y="556.5" width="131.2" height="21" rx="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="1" opacity="0.98"/><text x="855.0" y="570.5" text-anchor="middle" class="arrow-label" fill="#4338CA">REST Config &amp; Cmds</text>
+<path d="M 484 567 L 484 515 L 569 515" fill="none" stroke="#4338CA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#arr-indigo)"/>
+<rect x="456.8" y="813.5" width="54.4" height="21" rx="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="1" opacity="0.98"/><text x="484.0" y="827.5" text-anchor="middle" class="arrow-label" fill="#4338CA">SoftAP</text>
+<path d="M 446 1268.55 L 498 1268.55 L 498 1379 L 1250.0 1379 L 1250.0 1324" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#arr-blue)"/>
+<rect x="687.4" y="1368.5" width="355.2" height="21" rx="5" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1" opacity="0.98"/><text x="865.0" y="1382.5" text-anchor="middle" class="arrow-label" fill="#1D4ED8">Baseline Profiles, Training Labels &amp; NTP Ground Truth</text>
+<path d="M 682 539 L 682 592" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-amber)"/>
+<rect x="648.4" y="556.5" width="67.2" height="21" rx="5" fill="#FFFBEB" stroke="#B45309" stroke-width="1" opacity="0.98"/><text x="682.0" y="570.5" text-anchor="middle" class="arrow-label" fill="#B45309">TLS 8883</text>
+<path d="M 572 477 L 552 477 L 552 1017 L 569 1017" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="515.2" y="721.5" width="73.6" height="21" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1" opacity="0.98"/><text x="552.0" y="735.5" text-anchor="middle" class="arrow-label" fill="#DC2626">Fail-Safe</text>
+<path d="M 971 667 L 996 667 L 996 339 L 1049 339" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+<rect x="966.8" y="398.5" width="86.4" height="21" rx="5" fill="#FFFFFF" stroke="#B45309" stroke-width="1" opacity="0.98"/><text x="1010.0" y="412.5" text-anchor="middle" class="arrow-label" fill="#B45309">MQTT Ingest</text>
+<path d="M 1250.0 542 L 1250.0 592" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+<rect x="1210.0" y="556.5" width="80.0" height="21" rx="5" fill="#FFFBEB" stroke="#B45309" stroke-width="1" opacity="0.98"/><text x="1250.0" y="570.5" text-anchor="middle" class="arrow-label" fill="#B45309">Prisma ORM</text>
+<path d="M 1451 493 L 1468 493 L 1468 1025 L 1451 1025" fill="none" stroke="#B45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+<rect x="1437.6" y="721.5" width="60.8" height="21" rx="5" fill="#FFFFFF" stroke="#B45309" stroke-width="1" opacity="0.98"/><text x="1468.0" y="735.5" text-anchor="middle" class="arrow-label" fill="#B45309">FastAPI</text>
+<path d="M 1052 1075 L 971 1075" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="960.4" y="1064.5" width="99.2" height="21" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1" opacity="0.98"/><text x="1010.0" y="1078.5" text-anchor="middle" class="arrow-label" fill="#DC2626">Anomaly &gt;=85%</text>
+<path d="M 837 922 L 837 872" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-red)" marker-end="url(#arr-red)"/>
+<rect x="774.6" y="886.5" width="124.8" height="21" rx="5" fill="#FFFBEB" stroke="#DC2626" stroke-width="1" opacity="0.98"/><text x="837.0" y="900.5" text-anchor="middle" class="arrow-label" fill="#DC2626">relay/set &amp; state</text>
+<path d="M 1451 324 L 1587 324" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-green)" marker-end="url(#arr-green)"/>
+<rect x="1508.0" y="295.5" width="80.0" height="21" rx="5" fill="#FFFFFF" stroke="#047857" stroke-width="1" opacity="0.98"/><text x="1548.0" y="309.5" text-anchor="middle" class="arrow-label" fill="#047857">HTTPS REST</text>
+<path d="M 968 823 L 990 823 L 990 897 L 1554 897 L 1554 566 L 1587 566" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6,4" marker-end="url(#arr-green)"/>
+<rect x="1151.0" y="886.5" width="208.0" height="21" rx="5" fill="#FFFFFF" stroke="#047857" stroke-width="1" opacity="0.98"/><text x="1255.0" y="900.5" text-anchor="middle" class="arrow-label" fill="#047857">WSS 8884 Live Telemetry Stream</text>
+<path d="M 770.0 204 L 770.0 181 L 1500 181 L 1500 761.92 L 1587 761.92" fill="none" stroke="#047857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-green)"/>
+<rect x="1122.2" y="170.5" width="265.6" height="21" rx="5" fill="#FFFFFF" stroke="#047857" stroke-width="1" opacity="0.98"/><text x="1255.0" y="184.5" text-anchor="middle" class="arrow-label" fill="#047857">Local SPI Display Bus (Offline-Capable)</text>
+<path d="M 770.0 1321 L 770.0 1347 L 1534 1347 L 1534 1088.56 L 1587 1088.56" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-red)"/>
+<rect x="983.4" y="1336.5" width="323.2" height="21" rx="5" fill="#FFFFFF" stroke="#DC2626" stroke-width="1" opacity="0.98"/><text x="1145.0" y="1350.5" text-anchor="middle" class="arrow-label" fill="#DC2626">GPIO Active-LOW Trip / 3–5 s Staggered Reconnect</text>
+<path d="M 2002 405.0 L 2036 405.0 L 2036 1518 L 2021 1518" fill="none" stroke="#4338CA" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-indigo)"/>
+<path d="M 1796.0 1273 L 1796.0 1470" fill="none" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-indigo)" marker-end="url(#arr-indigo)"/>
+<rect x="1704.8" y="1441.5" width="182.4" height="21" rx="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="1" opacity="0.98"/><text x="1796.0" y="1455.5" text-anchor="middle" class="arrow-label" fill="#4338CA">Relay State &amp; User Control</text>
+<path d="M 256.0 1473 L 256.0 1452.0 L 26 1452.0 L 26 945.45 L 63 945.45" fill="none" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr-indigo)"/>
+<rect x="67.0" y="1441.5" width="176.0" height="21" rx="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="1" opacity="0.98"/><text x="155.0" y="1455.5" text-anchor="middle" class="arrow-label" fill="#4338CA">Control &amp; Config Feedback</text>
+<path d="M 687 1470 L 687 1324" fill="none" stroke="#4338CA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arr-indigo)" marker-end="url(#arr-indigo)"/>
+<rect x="627.8" y="1441.5" width="118.4" height="21" rx="5" fill="#FFFFFF" stroke="#4338CA" stroke-width="1" opacity="0.98"/><text x="687.0" y="1455.5" text-anchor="middle" class="arrow-label" fill="#4338CA">Relay State Sync</text>
+<g transform="translate(64, 1591)"><line x1="0" y1="-4" x2="28" y2="-4" stroke="#1D4ED8" stroke-width="2.4" marker-end="url(#arr-blue)"/><text x="36" y="0" class="legend-text">Telemetry &amp; Reference Flow</text><line x1="258" y1="-4" x2="286" y2="-4" stroke="#B45309" stroke-width="2.4" marker-end="url(#arr-amber)"/><text x="294" y="0" class="legend-text">Cloud Processing &amp; Persistence</text><line x1="548" y1="-4" x2="576" y2="-4" stroke="#047857" stroke-width="2.4" marker-end="url(#arr-green)"/><text x="584" y="0" class="legend-text">UI &amp; Hardware Output Delivery</text><line x1="836" y1="-4" x2="864" y2="-4" stroke="#DC2626" stroke-width="2.4" marker-end="url(#arr-red)"/><text x="872" y="0" class="legend-text">Automated Safety &amp; Relay Trip Path</text><line x1="1152" y1="-4" x2="1180" y2="-4" stroke="#4338CA" stroke-width="2.4" marker-end="url(#arr-indigo)"/><text x="1188" y="0" class="legend-text">User Control &amp; Closed-Loop Feedback</text><line x1="1496" y1="-4" x2="1524" y2="-4" stroke="#475569" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-slate)"/><text x="1532" y="0" class="legend-text">Dashed = Async / Provisioning / Validation Stream</text></g>
+</svg>

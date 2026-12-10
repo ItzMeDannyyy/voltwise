@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 import sys
+import time
 from typing import Any, Dict, List, Optional
 
 import joblib
@@ -21,11 +23,22 @@ from nilm_disaggregator import (
     NILMEventDisaggregator,
     compute_reactive_power,
 )
+from random_forest_anomaly import (
+    DEFAULT_COMPARISON_PATH,
+    DEFAULT_RF_MODEL_PATH,
+    RF_FEATURE_COLUMNS,
+    TRIP_CONFIDENCE_THRESHOLD,
+    build_rf_single_row,
+    infer_anomaly_subtype,
+    train_and_compare as run_rf_training,
+)
 from train import train as run_training
 
 MODEL_PATH = BASE_DIR / "artifacts" / "kmeans_pipeline.joblib"
 PROFILES_PATH = BASE_DIR / "artifacts" / "cluster_profiles.csv"
 CENTROIDS_PATH = BASE_DIR / "artifacts" / "nilm_centroids.json"
+RF_MODEL_PATH = DEFAULT_RF_MODEL_PATH
+COMPARISON_PATH = DEFAULT_COMPARISON_PATH
 
 nilm_engine = NILMEventDisaggregator(centroids_file=CENTROIDS_PATH)
 
@@ -39,6 +52,16 @@ model_state: Dict[str, Any] = {
     "window_seconds": 30,
     "cluster_profiles": [],
     "trained_at": None,
+}
+
+rf_state: Dict[str, Any] = {
+    "loaded": False,
+    "model": None,
+    "features": RF_FEATURE_COLUMNS,
+    "alert_threshold": 0.50,
+    "trip_threshold": TRIP_CONFIDENCE_THRESHOLD,
+    "trained_at": None,
+    "feature_importance": {},
 }
 
 # Live telemetry sliding buffers: { panel_id: [reading_dict, ...] }
@@ -64,6 +87,17 @@ def load_model_artifacts() -> bool:
         model_state["loaded"] = True
         nilm_engine.load_centroids()
         print(f"[VoltWise ML] Successfully loaded model with K={model_state['best_k']} and {len(nilm_engine.centroids)} NILM centroids.")
+
+        if RF_MODEL_PATH.exists():
+            rf_art = joblib.load(RF_MODEL_PATH)
+            rf_state["model"] = rf_art["model"]
+            rf_state["features"] = rf_art.get("features", RF_FEATURE_COLUMNS)
+            rf_state["alert_threshold"] = float(rf_art.get("alert_threshold", 0.50))
+            rf_state["trip_threshold"] = float(rf_art.get("trip_threshold", TRIP_CONFIDENCE_THRESHOLD))
+            rf_state["trained_at"] = rf_art.get("trained_at")
+            rf_state["feature_importance"] = rf_art.get("feature_importance", {})
+            rf_state["loaded"] = True
+            print(f"[VoltWise ML] Loaded Random Forest anomaly classifier (trip_threshold={rf_state['trip_threshold']}).")
         return True
     except Exception as e:
         print(f"[VoltWise ML] Error loading model: {e}")
@@ -196,17 +230,108 @@ def index():
     }
 
 
+class RFAnomalyInput(BaseModel):
+    voltage: float = Field(..., description="RMS AC Voltage in Volts")
+    current: float = Field(..., description="RMS Current in Amperes")
+    power: float = Field(..., description="Active Power in Watts")
+    power_factor: float = Field(default=0.9, description="Power factor (0.0 to 1.0)")
+    frequency: float = Field(default=60.0, description="Line frequency in Hz")
+    prev_power: Optional[float] = Field(default=None, description="Previous sample active power (W)")
+    prev_current: Optional[float] = Field(default=None, description="Previous sample current (A)")
+
+
+def predict_rf_anomaly(
+    voltage: float,
+    current: float,
+    power: float,
+    power_factor: float,
+    frequency: float = 60.0,
+    prev_power: Optional[float] = None,
+    prev_current: Optional[float] = None,
+) -> Optional[Dict[str, Any]]:
+    if not rf_state["loaded"] or rf_state["model"] is None:
+        return None
+    df_row = build_rf_single_row(
+        voltage=voltage,
+        current=current,
+        power=power,
+        power_factor=power_factor,
+        frequency=frequency,
+        prev_power=prev_power,
+        prev_current=prev_current,
+    )
+    t0 = time.perf_counter()
+    prob = float(rf_state["model"].predict_proba(df_row)[0, 1])
+    latency_ms = (time.perf_counter() - t0) * 1000.0
+    is_anomaly = prob >= rf_state["alert_threshold"]
+    meets_trip = prob >= rf_state["trip_threshold"]
+    subtype = infer_anomaly_subtype(
+        {"voltage": voltage, "current": current, "power": power},
+        is_anomaly=is_anomaly,
+    )
+    if meets_trip:
+        alert_level = "critical"
+    elif is_anomaly:
+        alert_level = "warning"
+    else:
+        alert_level = "normal"
+    return {
+        "model": "RandomForestClassifier",
+        "anomaly_probability": round(prob, 4),
+        "is_anomaly": is_anomaly,
+        "meets_trip_threshold": meets_trip,
+        "trip_threshold": rf_state["trip_threshold"],
+        "suspected_subtype": subtype,
+        "alert_level": alert_level,
+        "latency_ms": round(latency_ms, 3),
+    }
+
+
 @app.get("/health")
 def health_check():
     return {
         "status": "ok",
         "model_loaded": model_state["loaded"],
+        "rf_model_loaded": rf_state["loaded"],
         "best_k": model_state["best_k"],
         "distance_threshold": model_state["distance_threshold"],
+        "rf_trip_threshold": rf_state["trip_threshold"],
         "features": model_state["features"],
         "window_seconds": model_state["window_seconds"],
         "active_panel_buffers": list(telemetry_buffers.keys()),
     }
+
+
+@app.post("/anomaly/rf")
+def predict_rf_endpoint(req: RFAnomalyInput):
+    """Runs supervised Random Forest anomaly detection on 8 telemetry features."""
+    result = predict_rf_anomaly(
+        voltage=req.voltage,
+        current=req.current,
+        power=req.power,
+        power_factor=req.power_factor,
+        frequency=req.frequency,
+        prev_power=req.prev_power,
+        prev_current=req.prev_current,
+    )
+    if result is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Random Forest model not loaded. Run `python random_forest_anomaly.py` first.",
+        )
+    return {"status": "success", "prediction": result}
+
+
+@app.get("/anomaly/comparison")
+def get_anomaly_comparison():
+    """Returns the head-to-head benchmark comparing Random Forest vs. K-Means distance."""
+    if not COMPARISON_PATH.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Comparison report not found. Run `python random_forest_anomaly.py` first.",
+        )
+    with open(COMPARISON_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 @app.get("/clusters")
@@ -342,6 +467,17 @@ def stream_telemetry(reading: TelemetryReading):
     if panel_id not in telemetry_buffers:
         telemetry_buffers[panel_id] = []
 
+    prev_reading = telemetry_buffers[panel_id][-1] if telemetry_buffers[panel_id] else None
+    rf_res = predict_rf_anomaly(
+        voltage=reading.voltage,
+        current=reading.current,
+        power=reading.power,
+        power_factor=reading.power_factor,
+        frequency=reading.frequency,
+        prev_power=prev_reading["power"] if prev_reading else None,
+        prev_current=prev_reading["current"] if prev_reading else None,
+    )
+
     # Store incoming reading
     telemetry_buffers[panel_id].append(reading_dict)
 
@@ -362,6 +498,7 @@ def stream_telemetry(reading: TelemetryReading):
             "minimum_required": MIN_READINGS_FOR_INFERENCE,
             "message": f"Buffering live readings ({buffer_len}/{MIN_READINGS_FOR_INFERENCE} collected).",
             "nilm_event": nilm_res,
+            "rf_anomaly": rf_res,
         }
 
     # Build feature row from active buffer
@@ -389,6 +526,7 @@ def stream_telemetry(reading: TelemetryReading):
         "features": feature_df.iloc[0].round(3).to_dict(),
         "prediction": prediction,
         "nilm_event": nilm_res,
+        "rf_anomaly": rf_res,
     }
 
 

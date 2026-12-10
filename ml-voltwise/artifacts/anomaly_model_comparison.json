@@ -1,0 +1,188 @@
+{
+  "evaluated_at": "2026-12-10T14:55:27.126606+00:00",
+  "split_protocol": "Chronological block-based 70% Train / 15% Validation / 15% Test per CSV session with 5-row guard gap",
+  "dataset_sizes": {
+    "train": 36529,
+    "validation": 7675,
+    "test": 7709,
+    "test_class_counts": {
+      "normal": 4241,
+      "abnormal": 3468
+    },
+    "test_subtype_counts": {
+      "normal": 4241,
+      "voltage_swell": 867,
+      "voltage_sag": 867,
+      "rogue_load": 867,
+      "overcurrent_overload": 867
+    }
+  },
+  "random_forest_config": {
+    "features": [
+      "voltage",
+      "current",
+      "power",
+      "power_factor",
+      "frequency",
+      "delta_power",
+      "delta_current",
+      "apparent_power"
+    ],
+    "best_params": {
+      "n_estimators": 150,
+      "max_depth": 14,
+      "min_samples_leaf": 2
+    },
+    "validation_f1": 0.9993
+  },
+  "random_forest_feature_importance": {
+    "voltage": 0.3602,
+    "current": 0.116,
+    "power": 0.0593,
+    "power_factor": 0.0396,
+    "frequency": 0.0901,
+    "delta_power": 0.1119,
+    "delta_current": 0.1405,
+    "apparent_power": 0.0823
+  },
+  "models": {
+    "random_forest_050": {
+      "accuracy": 0.9991,
+      "precision": 0.9997,
+      "recall": 0.9983,
+      "f1_score": 0.999,
+      "roc_auc": 0.9999,
+      "false_positive_rate": 0.0002,
+      "confusion_matrix": {
+        "tn": 4240,
+        "fp": 1,
+        "fn": 6,
+        "tp": 3462
+      },
+      "per_subtype": {
+        "normal": {
+          "count": 4241,
+          "correct": 4240,
+          "specificity": 0.9998,
+          "false_positive_rate": 0.0002
+        },
+        "overcurrent_overload": {
+          "count": 867,
+          "detected": 867,
+          "recall": 1.0
+        },
+        "voltage_sag": {
+          "count": 867,
+          "detected": 867,
+          "recall": 1.0
+        },
+        "voltage_swell": {
+          "count": 867,
+          "detected": 861,
+          "recall": 0.9931
+        },
+        "rogue_load": {
+          "count": 867,
+          "detected": 867,
+          "recall": 1.0
+        }
+      },
+      "threshold": 0.5,
+      "batch_inference_ms": 115.91,
+      "ms_per_sample_batch": 0.015,
+      "single_sample_latency_ms": 27.52
+    },
+    "random_forest_085": {
+      "accuracy": 0.9981,
+      "precision": 1.0,
+      "recall": 0.9957,
+      "f1_score": 0.9978,
+      "roc_auc": 0.9999,
+      "false_positive_rate": 0.0,
+      "confusion_matrix": {
+        "tn": 4241,
+        "fp": 0,
+        "fn": 15,
+        "tp": 3453
+      },
+      "per_subtype": {
+        "normal": {
+          "count": 4241,
+          "correct": 4241,
+          "specificity": 1.0,
+          "false_positive_rate": 0.0
+        },
+        "overcurrent_overload": {
+          "count": 867,
+          "detected": 867,
+          "recall": 1.0
+        },
+        "voltage_sag": {
+          "count": 867,
+          "detected": 866,
+          "recall": 0.9988
+        },
+        "voltage_swell": {
+          "count": 867,
+          "detected": 854,
+          "recall": 0.985
+        },
+        "rogue_load": {
+          "count": 867,
+          "detected": 866,
+          "recall": 0.9988
+        }
+      },
+      "threshold": 0.85,
+      "batch_inference_ms": 115.91,
+      "single_sample_latency_ms": 27.52
+    },
+    "kmeans_distance": {
+      "accuracy": 0.9808,
+      "precision": 0.9854,
+      "recall": 0.9717,
+      "f1_score": 0.9785,
+      "roc_auc": 0.9946,
+      "false_positive_rate": 0.0118,
+      "confusion_matrix": {
+        "tn": 4191,
+        "fp": 50,
+        "fn": 98,
+        "tp": 3370
+      },
+      "per_subtype": {
+        "normal": {
+          "count": 4241,
+          "correct": 4191,
+          "specificity": 0.9882,
+          "false_positive_rate": 0.0118
+        },
+        "overcurrent_overload": {
+          "count": 867,
+          "detected": 867,
+          "recall": 1.0
+        },
+        "voltage_sag": {
+          "count": 867,
+          "detected": 867,
+          "recall": 1.0
+        },
+        "voltage_swell": {
+          "count": 867,
+          "detected": 804,
+          "recall": 0.9273
+        },
+        "rogue_load": {
+          "count": 867,
+          "detected": 832,
+          "recall": 0.9596
+        }
+      },
+      "threshold": 3.6894,
+      "best_k": 2,
+      "batch_inference_ms": 5.22,
+      "ms_per_sample": 0.0007,
+      "single_sample_latency_ms": 2.145
+    }
+  }
+}
