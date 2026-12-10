@@ -67,7 +67,7 @@ export interface MqttTelemetry {
 /** Retained relay state published by the firmware after every change. */
 export interface MqttRelayState {
   on: boolean;
-  /** "boot" | "remote" | "overpower" | "low_overpower" | "countdown" */
+  /** "boot" | "remote" | "overpower" | "low_overpower" | "high_overpower" | "countdown" */
   reason: string;
   highOn?: boolean;
   lowOn?: boolean;
@@ -77,6 +77,18 @@ export interface MqttRelayState {
   staggerSeconds?: number;
   /** True when Low Load line (Pin 25) tripped due to reaching the safety watt limit */
   lowOverpowerLatched?: boolean;
+  /** True when High Load line (Pin 26) tripped due to reaching the safety watt limit */
+  highOverpowerLatched?: boolean;
+  /** Optional command correlation ID echoed by firmware on relay/state */
+  cmdId?: string;
+  /** Firmware millis() when relay/set arrived */
+  rxMs?: number;
+  /** Firmware millis() immediately after pin write */
+  appliedMs?: number;
+  /** App local Date.now() when this relay/state message arrived */
+  receivedAt?: number;
+  /** True when the broker delivered this message with the retained flag */
+  retained?: boolean;
 }
 
 /** Retained safety configuration published by the firmware. */
@@ -161,6 +173,8 @@ interface MqttContextValue {
   discovered: DiscoveredSensor[];
   /** Tear down and rebuild the broker connection (the screen's Reconnect). */
   reconnect: () => void;
+  /** Register a synchronous listener for incoming relay/state messages; returns unsubscribe. */
+  subscribeRelayState: (listener: (state: MqttRelayState) => void) => () => void;
 }
 
 const MQTT_URL = process.env.EXPO_PUBLIC_MQTT_URL;
@@ -187,6 +201,7 @@ const MqttContext = createContext<MqttContextValue>({
   setDeviceUid: async () => {},
   discovered: [],
   reconnect: () => {},
+  subscribeRelayState: () => () => {},
 });
 
 function asFiniteNumber(value: unknown): number | undefined {
@@ -211,6 +226,7 @@ export function MqttProvider({ children }: { children: ReactNode }) {
   const [connectNonce, setConnectNonce] = useState(0);
 
   const clientRef = useRef<MqttClient | null>(null);
+  const relayListenersRef = useRef<Set<(state: MqttRelayState) => void>>(new Set());
   /**
    * The message handler is installed once per connection but has to filter on
    * the *current* pairing, so it reads the uid from a ref that is written
@@ -279,7 +295,7 @@ export function MqttProvider({ children }: { children: ReactNode }) {
       setLastError(error.message);
     });
 
-    client.on("message", (topic, payload) => {
+    client.on("message", (topic, payload, packet) => {
       try {
         const parts = parseTopic(topic);
         if (!parts) return;
@@ -301,9 +317,10 @@ export function MqttProvider({ children }: { children: ReactNode }) {
         if (uid !== deviceUidRef.current) return;
 
         if (suffix === "relay/state") {
+          const receivedAt = Date.now();
           const parsed = JSON.parse(payload.toString());
           if (typeof parsed.on !== "boolean") return;
-          setRelayState({
+          const nextRelayState: MqttRelayState = {
             on: parsed.on,
             reason: typeof parsed.reason === "string" ? parsed.reason : "unknown",
             highOn: typeof parsed.highOn === "boolean" ? parsed.highOn : parsed.on,
@@ -314,7 +331,27 @@ export function MqttProvider({ children }: { children: ReactNode }) {
               typeof parsed.lowOverpowerLatched === "boolean"
                 ? parsed.lowOverpowerLatched
                 : undefined,
-          });
+            highOverpowerLatched:
+              typeof parsed.highOverpowerLatched === "boolean"
+                ? parsed.highOverpowerLatched
+                : undefined,
+            cmdId:
+              typeof parsed.cmdId === "string" && parsed.cmdId.trim().length > 0
+                ? parsed.cmdId.trim()
+                : undefined,
+            rxMs: asFiniteNumber(parsed.rxMs),
+            appliedMs: asFiniteNumber(parsed.appliedMs),
+            receivedAt,
+            retained: Boolean(packet?.retain),
+          };
+          setRelayState(nextRelayState);
+          for (const listener of relayListenersRef.current) {
+            try {
+              listener(nextRelayState);
+            } catch {
+              // Listener errors must never disrupt MQTT message processing.
+            }
+          }
           return;
         }
 
@@ -466,6 +503,16 @@ export function MqttProvider({ children }: { children: ReactNode }) {
 
   const reconnect = useCallback(() => setConnectNonce((n) => n + 1), []);
 
+  const subscribeRelayState = useCallback(
+    (listener: (state: MqttRelayState) => void) => {
+      relayListenersRef.current.add(listener);
+      return () => {
+        relayListenersRef.current.delete(listener);
+      };
+    },
+    []
+  );
+
   const discovered = useMemo(
     () =>
       Object.values(discoveredMap).sort(
@@ -493,6 +540,7 @@ export function MqttProvider({ children }: { children: ReactNode }) {
       setDeviceUid,
       discovered,
       reconnect,
+      subscribeRelayState,
     }),
     [
       connected,
@@ -509,6 +557,7 @@ export function MqttProvider({ children }: { children: ReactNode }) {
       setDeviceUid,
       discovered,
       reconnect,
+      subscribeRelayState,
     ]
   );
 

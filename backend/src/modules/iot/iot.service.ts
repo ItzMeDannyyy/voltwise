@@ -5,18 +5,24 @@ import {
   publishCountdownCommand,
   setActiveCollection,
   getActiveCollection,
+  getRelayTimingRecord,
   type PowerLine,
   type ActiveCollectionSession,
 } from "../../lib/mqtt.ts";
+import { AppError } from "../../lib/AppError.ts";
 import { prisma } from "../../lib/prisma.ts";
 import type {
   IotStatusDto,
+  RelayCommandResponseDto,
+  RelayTimingResponseDto,
   StartCollectionDto,
   CollectionStartResponseDto,
   CollectionStopResponseDto,
 } from "./iot";
 export type {
   IotStatusDto,
+  RelayCommandResponseDto,
+  RelayTimingResponseDto,
   StartCollectionDto,
   CollectionStartResponseDto,
   CollectionStopResponseDto,
@@ -52,11 +58,46 @@ export const getStatus = (): IotStatusDto => {
 
 // Documentation only: Publishes a relay on/off command to the device (master "all", "high", or "low").
 // Throws AppError 503 (from publishRelayCommand) when the broker is down.
-// Returns the current status snapshot so the client can show pending state
-// until the firmware confirms via the retained relay/state topic.
-export const setRelay = (on: boolean, line?: PowerLine): IotStatusDto => {
-  publishRelayCommand(on, line);
-  return getStatus();
+// Returns the current status snapshot plus sentAt (and optional id) so callers
+// can correlate end-to-end timing with relay/state confirmations.
+export const setRelay = (
+  on: boolean,
+  line?: PowerLine,
+  id?: string
+): RelayCommandResponseDto => {
+  const { sentAt } = publishRelayCommand(on, line, id);
+  return {
+    ...getStatus(),
+    sentAt,
+    ...(id ? { id } : {}),
+  };
+};
+
+// Returns the matched relay timing record for `id`, or a pending descriptor
+// if the firmware confirmation has not arrived (or is outside the ring).
+export const getRelayTiming = (id: string): RelayTimingResponseDto => {
+  const trimmed = id.trim();
+  if (!trimmed || trimmed.length > 32) {
+    throw new AppError(400, "Query parameter 'id' must be 1-32 characters.");
+  }
+
+  const record = getRelayTimingRecord(trimmed);
+  if (!record) {
+    return {
+      status: "pending",
+      id: trimmed,
+      line: null,
+      on: null,
+      sentAt: null,
+      receivedAt: null,
+      backendRoundTripMs: null,
+      rxMs: null,
+      appliedMs: null,
+      deviceProcessingMs: null,
+    };
+  }
+
+  return record;
 };
 
 /**

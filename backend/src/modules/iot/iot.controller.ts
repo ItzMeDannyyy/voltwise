@@ -38,8 +38,48 @@ export const setRelay = async (
       return;
     }
 
-    const status = iotService.setRelay(body.on, line);
+    let normalizedId: string | undefined;
+    if (body.id !== undefined) {
+      if (
+        typeof body.id !== "string" ||
+        body.id.trim().length === 0 ||
+        body.id.trim().length > 32
+      ) {
+        res.status(400).json({
+          success: false,
+          message: "id must be a non-empty string of at most 32 characters.",
+        });
+        return;
+      }
+      normalizedId = body.id.trim();
+    }
+
+    const status = iotService.setRelay(body.on, line, normalizedId);
     res.status(200).json({ success: true, data: status });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Handles GET /api/iot/relay-timing?id=...
+export const getRelayTiming = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const rawId = req.query.id;
+    const trimmed = typeof rawId === "string" ? rawId.trim() : "";
+    if (!trimmed || trimmed.length > 32) {
+      res.status(400).json({
+        success: false,
+        message: "Query parameter 'id' is required (1-32 characters).",
+      });
+      return;
+    }
+
+    const result = iotService.getRelayTiming(trimmed);
+    res.status(200).json({ success: true, data: result });
   } catch (error) {
     next(error);
   }

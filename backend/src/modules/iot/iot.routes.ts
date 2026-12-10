@@ -9,7 +9,10 @@ const iotRouter = Router();
 // GET /api/iot/status — last-known device state (online, relay, telemetry).
 iotRouter.get("/status", iotController.getStatus);
 
-// POST /api/iot/relay — master relay command { on: boolean } for the device.
+// GET /api/iot/relay-timing?id=... — lookup correlated relay command round-trip & ESP32 timing.
+iotRouter.get("/relay-timing", iotController.getRelayTiming);
+
+// POST /api/iot/relay — master relay command { on: boolean, line?, id? } for the device.
 iotRouter.post("/relay", iotController.setRelay);
 
 // POST / PUT /api/iot/safety — toggle overload safety cutoff feature { enabled: boolean, thresholdWatts?: number }

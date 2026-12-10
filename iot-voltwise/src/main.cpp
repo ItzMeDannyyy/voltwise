@@ -231,8 +231,8 @@ void showOledBootScreen();
 void updateOledDisplay();
 
 void setupRelays();
-void applyRelays(bool on, const char *reason);
-void applyLineRelay(const char *line, bool on, const char *reason);
+void applyRelays(bool on, const char *reason, const char *cmdId = nullptr, unsigned long rxMs = 0);
+void applyLineRelay(const char *line, bool on, const char *reason, const char *cmdId = nullptr, unsigned long rxMs = 0);
 void writeRelayPin(int pin, bool turnOn);
 void tickStaggeredPowerActivation();
 void checkSmartHybridBootPower();
@@ -255,7 +255,7 @@ void maintainTimeSync();
 void maintainMqtt();
 void onMqttMessage(char *topic, byte *payload, unsigned int length);
 void publishTelemetry(PowerReadings total, PowerReadings low, bool lowValid, PowerReadings high, bool highValid);
-void publishRelayState();
+void publishRelayState(const char *cmdId = nullptr, unsigned long rxMs = 0, unsigned long appliedMs = 0);
 void publishSafetyState();
 void publishCountdownState();
 
@@ -623,8 +623,10 @@ void setupRelays()
 // reason, and publishes the retained relay/state topic. Idempotent, so a QoS 1
 // redelivery of the same command is harmless.
 // Implements staggered power-up via INTERVAL_TIME macro (in seconds).
-void applyRelays(bool on, const char *reason)
+void applyRelays(bool on, const char *reason, const char *cmdId, unsigned long rxMs)
 {
+  unsigned long appliedMs = 0;
+
   if (on)
   {
     // 1. Immediately energize Low Load Line (Pin 25)
@@ -634,6 +636,7 @@ void applyRelays(bool on, const char *reason)
 #if INTERVAL_TIME > 0
     // 2. Schedule High Load Line (Pin 26) after INTERVAL_TIME seconds
     writeRelayPin(RELAY_HIGH_PIN, false);
+    appliedMs = millis();
     highLineOn = false;
     highLinePendingOn = true;
     highLinePendingStartTime = millis();
@@ -654,6 +657,7 @@ void applyRelays(bool on, const char *reason)
     // If INTERVAL_TIME is 0, energize both immediately
     highLinePendingOn = false;
     writeRelayPin(RELAY_HIGH_PIN, true);
+    appliedMs = millis();
     highLineOn = true;
     relaysAreOn = true;
     relayReason = reason;
@@ -673,6 +677,7 @@ void applyRelays(bool on, const char *reason)
     writeRelayPin(RELAY_HIGH_PIN, false);
     delay(50);
     writeRelayPin(RELAY_LOW_PIN, false);
+    appliedMs = millis();
 
     relaysAreOn = false;
     highLineOn = false;
@@ -686,15 +691,18 @@ void applyRelays(bool on, const char *reason)
     Serial.println("----------------------------------");
   }
 
-  publishRelayState();
+  publishRelayState(cmdId, rxMs, appliedMs);
 }
 
-void applyLineRelay(const char *line, bool on, const char *reason)
+void applyLineRelay(const char *line, bool on, const char *reason, const char *cmdId, unsigned long rxMs)
 {
+  unsigned long appliedMs = 0;
+
   if (strcmp(line, "high") == 0)
   {
     highLinePendingOn = false; // Explicit manual/remote command overrides any pending auto-stagger
     writeRelayPin(RELAY_HIGH_PIN, on);
+    appliedMs = millis();
     highLineOn = on;
     Serial.print("High Voltage Line (Pin 26) turned ");
     Serial.println(on ? "ON" : "OFF");
@@ -702,6 +710,7 @@ void applyLineRelay(const char *line, bool on, const char *reason)
   else if (strcmp(line, "low") == 0)
   {
     writeRelayPin(RELAY_LOW_PIN, on);
+    appliedMs = millis();
     lowLineOn = on;
     Serial.print("Low Voltage Line (Pin 25) turned ");
     Serial.println(on ? "ON" : "OFF");
@@ -710,7 +719,7 @@ void applyLineRelay(const char *line, bool on, const char *reason)
   relaysAreOn = highLineOn || lowLineOn;
   relayReason = reason;
 
-  publishRelayState();
+  publishRelayState(cmdId, rxMs, appliedMs);
 }
 
 // Non-blocking timer handler for staggered activation of the High Load Line (Pin 26).
@@ -1675,6 +1684,8 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
     return;
   }
 
+  unsigned long rxMs = millis();
+
   JsonDocument doc;
   DeserializationError parseError = deserializeJson(doc, payload, length);
   if (parseError || !doc["on"].is<bool>())
@@ -1685,6 +1696,19 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
 
   bool turnOn = doc["on"].as<bool>();
   const char *line = doc["line"] | "all";
+
+  char cmdIdBuf[33] = "";
+  const char *cmdIdPtr = nullptr;
+  if (doc["id"].is<const char *>())
+  {
+    const char *rawId = doc["id"].as<const char *>();
+    if (rawId != nullptr && rawId[0] != '\0')
+    {
+      strncpy(cmdIdBuf, rawId, 32);
+      cmdIdBuf[32] = '\0';
+      cmdIdPtr = cmdIdBuf;
+    }
+  }
 
   Serial.println();
   Serial.println("==================================================");
@@ -1720,17 +1744,17 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
   if (strcmp(line, "high") == 0)
   {
     // High Load Voltage line -> Pin 26
-    applyLineRelay("high", turnOn, "remote");
+    applyLineRelay("high", turnOn, "remote", cmdIdPtr, rxMs);
   }
   else if (strcmp(line, "low") == 0)
   {
     // Low Load Voltage line -> Pin 25
-    applyLineRelay("low", turnOn, "remote");
+    applyLineRelay("low", turnOn, "remote", cmdIdPtr, rxMs);
   }
   else
   {
     // "all" or Cut all power -> both Pin 25 and Pin 26
-    applyRelays(turnOn, "remote");
+    applyRelays(turnOn, "remote", cmdIdPtr, rxMs);
   }
 }
 
@@ -1800,7 +1824,7 @@ void publishTelemetry(PowerReadings total, PowerReadings low, bool lowValid, Pow
   }
 }
 
-void publishRelayState()
+void publishRelayState(const char *cmdId, unsigned long rxMs, unsigned long appliedMs)
 {
   if (!mqtt.connected())
   {
@@ -1816,8 +1840,14 @@ void publishRelayState()
   doc["lowOverpowerLatched"] = lowLineOverpowerLatched;
   doc["highOverpowerLatched"] = highLineOverpowerLatched;
   doc["reason"] = relayReason;
+  if (cmdId != nullptr && cmdId[0] != '\0')
+  {
+    doc["cmdId"] = cmdId;
+    doc["rxMs"] = rxMs;
+    doc["appliedMs"] = appliedMs;
+  }
 
-  char buffer[256];
+  char buffer[384];
   size_t length = serializeJson(doc, buffer, sizeof(buffer));
 
   // Retained: subscribers get the current relay state immediately on connect.

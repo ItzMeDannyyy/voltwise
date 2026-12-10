@@ -24,15 +24,25 @@ import {
   type MLPrediction,
   type RFAnomalyPrediction,
 } from "./mlService.ts";
+import {
+  createRelayTimingTracker,
+  type RelayTimingRecord,
+} from "./relayTimingTracker.ts";
+
+export type { RelayTimingRecord };
 
 export interface RelayState {
   on: boolean;
-  reason: string; // "boot" | "remote" | "overpower" | "low_overpower" | "countdown"
+  reason: string; // "boot" | "remote" | "overpower" | "low_overpower" | "high_overpower" | "countdown"
   highOn?: boolean;
   lowOn?: boolean;
   staggering?: boolean;
   staggerSeconds?: number;
   lowOverpowerLatched?: boolean;
+  highOverpowerLatched?: boolean;
+  cmdId?: string;
+  rxMs?: number;
+  appliedMs?: number;
   updatedAt: string;
 }
 
@@ -98,6 +108,8 @@ export interface IotState {
 }
 
 let activeCollection: ActiveCollectionSession | null = null;
+
+const relayTimingTracker = createRelayTimingTracker(200);
 
 export const setActiveCollection = (session: ActiveCollectionSession | null): void => {
   activeCollection = session;
@@ -261,7 +273,8 @@ const asFiniteNumber = (value: unknown): number | undefined =>
 // the server, so failures are logged and swallowed.
 export const handleMessage = async (
   incomingTopic: string,
-  payload: Buffer
+  payload: Buffer,
+  meta?: { retained?: boolean }
 ): Promise<void> => {
   try {
     if (incomingTopic === topic("status")) {
@@ -270,6 +283,7 @@ export const handleMessage = async (
     }
 
     if (incomingTopic === topic("relay/state")) {
+      const receivedAt = Date.now();
       const parsed = JSON.parse(payload.toString()) as {
         on?: unknown;
         reason?: unknown;
@@ -278,8 +292,18 @@ export const handleMessage = async (
         staggering?: unknown;
         staggerSeconds?: unknown;
         lowOverpowerLatched?: unknown;
+        highOverpowerLatched?: unknown;
+        cmdId?: unknown;
+        rxMs?: unknown;
+        appliedMs?: unknown;
       };
       if (typeof parsed.on !== "boolean") return;
+      const cmdId =
+        typeof parsed.cmdId === "string" && parsed.cmdId.trim().length > 0
+          ? parsed.cmdId.trim()
+          : undefined;
+      const rxMs = asFiniteNumber(parsed.rxMs);
+      const appliedMs = asFiniteNumber(parsed.appliedMs);
       const prevRelay = state.relay;
       state.relay = {
         on: parsed.on,
@@ -292,8 +316,24 @@ export const handleMessage = async (
           typeof parsed.lowOverpowerLatched === "boolean"
             ? parsed.lowOverpowerLatched
             : undefined,
-        updatedAt: new Date().toISOString(),
+        highOverpowerLatched:
+          typeof parsed.highOverpowerLatched === "boolean"
+            ? parsed.highOverpowerLatched
+            : undefined,
+        cmdId,
+        rxMs,
+        appliedMs,
+        updatedAt: new Date(receivedAt).toISOString(),
       };
+
+      if (!meta?.retained && cmdId) {
+        relayTimingTracker.recordConfirmation({
+          cmdId,
+          receivedAt,
+          rxMs,
+          appliedMs,
+        });
+      }
 
       const isNewLowOverpowerTrip =
         state.relay.reason === "low_overpower" &&
@@ -754,8 +794,10 @@ export const initMqtt = async (): Promise<void> => {
     );
   });
 
-  client.on("message", (incomingTopic, payload) => {
-    void handleMessage(incomingTopic, payload);
+  client.on("message", (incomingTopic, payload, packet) => {
+    void handleMessage(incomingTopic, payload, {
+      retained: Boolean(packet?.retain),
+    });
   });
 
   client.on("close", () => {
@@ -769,19 +811,45 @@ export const initMqtt = async (): Promise<void> => {
 
 export type PowerLine = "high" | "low" | "all";
 
-// Documentation only: Publishes a relay command ({ on: true|false, line?: "high"|"low"|"all" }) to the
+// Documentation only: Publishes a relay command ({ on: true|false, line?: "high"|"low"|"all", id?: string }) to the
 // device's relay/set topic at QoS 1. Throws AppError 503 when the broker
 // connection is down so the controller can report a meaningful failure.
-export const publishRelayCommand = (on: boolean, line?: PowerLine): void => {
+export const publishRelayCommand = (
+  on: boolean,
+  line?: PowerLine,
+  id?: string
+): { sentAt: number } => {
   if (!client || !client.connected) {
     throw new AppError(503, "IoT broker connection is not available.");
   }
 
-  const payload: { on: boolean; line?: PowerLine } = { on };
+  const payload: { on: boolean; line?: PowerLine; id?: string } = { on };
   if (line) {
     payload.line = line;
   }
+  if (id) {
+    payload.id = id;
+  }
+
+  const sentAt = Date.now();
+  if (id) {
+    relayTimingTracker.recordSent({
+      id,
+      line: line ?? "all",
+      on,
+      sentAt,
+    });
+  }
+
   client.publish(topic("relay/set"), JSON.stringify(payload), { qos: 1 });
+  return { sentAt };
+};
+
+export const getRelayTimingRecord = (id: string): RelayTimingRecord | null =>
+  relayTimingTracker.get(id);
+
+export const clearRelayTimingRecords = (): void => {
+  relayTimingTracker.clear();
 };
 
 // Documentation only: Publishes a safety cutoff configuration command ({ enabled: boolean, thresholdWatts?: number })

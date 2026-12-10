@@ -91,7 +91,7 @@ All routes are prefixed with `/api`:
 | `/dashboard` | dashboard | Live summary (kW, kWh, history, consumers) over a selectable range            |
 | `/alerts`    | alerts    | Alert management; `POST /` creates alerts                                     |
 | `/analytics` | analytics | Bill prediction, kWh breakdown, metrics over a selectable range               |
-| `/iot`       | iot       | `POST /relay` master relay command; `GET /status` last-known device state    |
+| `/iot`       | iot       | `POST /relay` command (`sentAt`, optional `id`); `GET /relay-timing?id=`; `GET /status` device state |
 | `/export`    | export    | `GET /summary` row counts per dataset; `GET /:dataset` CSV/JSON download      |
 | `/security`  | security  | `GET /overview` sessions + account safety; session revoke; account deletion   |
 | `/health`    | —         | `GET /api/health` liveness check                                              |
@@ -243,8 +243,8 @@ All three tiers share one topic contract, keyed by a device UID (default
 | Topic                        | Direction           | Retained | Payload                                             |
 | ---------------------------- | ------------------- | -------- | --------------------------------------------------- |
 | `voltwise/<uid>/telemetry`   | ESP32 → subscribers | no       | PZEM JSON every ~2 s (keys mirror `EnergyReading`)  |
-| `voltwise/<uid>/relay/state` | ESP32 → subscribers | yes      | `{ on, reason: boot\|remote\|overpower\|countdown }` |
-| `voltwise/<uid>/relay/set`   | backend → ESP32     | no       | `{ on: boolean }` (master — both channels together)  |
+| `voltwise/<uid>/relay/state` | ESP32 → subscribers | yes      | `{ on, highOn, lowOn, lowOverpowerLatched, highOverpowerLatched, reason, cmdId?, rxMs?, appliedMs? }` |
+| `voltwise/<uid>/relay/set`   | backend → ESP32     | no       | `{ on: boolean, line?: "low"\|"high"\|"all", id?: string }` (optional `id` ≤ 32 chars echoed as `cmdId`) |
 | `voltwise/<uid>/status`      | LWT                 | yes      | `"online"` / `"offline"`                             |
 
 - **Broker:** HiveMQ Cloud. ESP32 + backend connect on 8883 (TLS), the app on
@@ -255,11 +255,17 @@ All three tiers share one topic contract, keyed by a device UID (default
   `deviceId: null`, owned by `MQTT_INGEST_USER_EMAIL`, default the demo
   account) and holds in-memory device state. The `iot` module wraps it:
   `POST /api/iot/relay` publishes commands (JWT-protected — the app never
-  publishes to MQTT directly), `GET /api/iot/status` reports last-known state.
+  publishes to MQTT directly; accepts optional `id` and returns `sentAt`),
+  `GET /api/iot/relay-timing?id=` returns the correlated round-trip and ESP32
+  device-processing timing from a 200-entry in-memory ring (`src/lib/relayTimingTracker.ts`),
+  and `GET /api/iot/status` reports last-known state.
 - **App:** `context/MqttContext.tsx` (`useMqtt()`) subscribes read-only for
   live dashboard telemetry and relay state; the dashboard's Master Power card
   toggles the relay optimistically via the REST endpoint and reconciles when
-  the firmware confirms on `relay/state`.
+  the firmware confirms on `relay/state`. Settings → Relay Response Test
+  (`app/relay-timing.tsx`) measures command-to-confirmation latency for Table 4.25
+  (and `backend/scripts/relay-timing.mjs` via `npm run relay:timing` runs the
+  same benchmark directly from a PC).
 - **Pairing:** the app's UID is not fixed to the build. Settings → Sensor & IoT
   (`app/iot-settings.tsx`) re-pairs the install to another board, persisted
   device-locally via `lib/iot-storage.ts`; the provider tears down and rebuilds

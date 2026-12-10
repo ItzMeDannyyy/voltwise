@@ -11,6 +11,25 @@ export type { PowerLine };
 export interface RelayCommandDto {
   on: boolean;
   line?: PowerLine;
+  id?: string;
+}
+
+export interface RelayCommandResponseDto extends IotStatusDto {
+  sentAt: number;
+  id?: string;
+}
+
+export interface RelayTimingResponseDto {
+  status: "pending" | "matched";
+  id: string;
+  line: PowerLine | null;
+  on: boolean | null;
+  sentAt: number | null;
+  receivedAt: number | null;
+  backendRoundTripMs: number | null;
+  rxMs: number | null;
+  appliedMs: number | null;
+  deviceProcessingMs: number | null;
 }
 
 export interface StartCollectionDto {

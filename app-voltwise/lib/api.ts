@@ -179,6 +179,29 @@ export const api = {
 };
 
 /**
+ * Sends a relay command through the backend, optionally with a correlation ID
+ * for round-trip response-time measurement.
+ */
+export async function sendRelayCommand(
+  on: boolean,
+  line: RelayCommandLine,
+  id?: string
+): Promise<RelayCommandResponse> {
+  return api.post<RelayCommandResponse>(
+    "/iot/relay",
+    id ? { on, line, id } : { on, line }
+  );
+}
+
+/**
+ * Fetches the backend's recorded round-trip and device-processing timing for a
+ * correlated relay command ID, or `{ status: "pending" }` while still in flight.
+ */
+export async function getRelayTiming(id: string): Promise<RelayTimingRecord> {
+  return api.get<RelayTimingRecord>(`/iot/relay-timing?id=${encodeURIComponent(id)}`);
+}
+
+/**
  * Commands the master relay OFF through the backend (which publishes the MQTT
  * relay/set message the firmware acts on). Used by the anomaly "TURN OFF NOW"
  * flow, so it never throws — the modal choreography must not hang on a broker
@@ -394,17 +417,41 @@ export interface ApiAlert {
   recommendation?: string;
 }
 
+export type RelayCommandLine = "low" | "high" | "all";
+
 /** Last-known relay state (from the firmware's retained relay/state topic). */
 export interface RelayState {
   on: boolean;
-  /** "boot" | "remote" | "overpower" | "low_overpower" | "countdown" */
+  /** "boot" | "remote" | "overpower" | "low_overpower" | "high_overpower" | "countdown" */
   reason: string;
   highOn?: boolean;
   lowOn?: boolean;
   staggering?: boolean;
   staggerSeconds?: number;
   lowOverpowerLatched?: boolean;
+  highOverpowerLatched?: boolean;
+  cmdId?: string;
+  rxMs?: number;
+  appliedMs?: number;
   updatedAt: string;
+}
+
+export interface RelayCommandResponse extends IotStatus {
+  sentAt: number;
+  id?: string;
+}
+
+export interface RelayTimingRecord {
+  status: "pending" | "matched";
+  id: string;
+  line: RelayCommandLine | null;
+  on: boolean | null;
+  sentAt: number | null;
+  receivedAt: number | null;
+  backendRoundTripMs: number | null;
+  rxMs: number | null;
+  appliedMs: number | null;
+  deviceProcessingMs: number | null;
 }
 
 export interface CollectionSession {

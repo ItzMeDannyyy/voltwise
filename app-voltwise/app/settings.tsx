@@ -52,6 +52,12 @@ const GROUPS: SettingGroup[] = [
         href: "/data-collection",
       },
       {
+        icon: "timer-outline",
+        title: "Relay Response Test",
+        subtitle: "Measure relay command-to-confirmation latency (Table 4.25)",
+        href: "/relay-timing",
+      },
+      {
         icon: "hardware-chip-outline",
         title: "Sensor & IoT",
         subtitle: "Pair sensors and manage the MQTT bridge",
