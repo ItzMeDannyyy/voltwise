@@ -13,6 +13,7 @@ import {
   Switch,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { AlertTriangle } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import ConfirmModal from "../components/ConfirmModal";
 import { PullToRefresh } from "../components/pull-to-refresh";
@@ -265,6 +266,11 @@ export default function IotSettingsScreen() {
     safetyThresholdLocal !== null
       ? safetyThresholdLocal
       : safetyState?.thresholdWatts ?? status?.safety?.thresholdWatts ?? 3000;
+
+  const effectiveRelay = relayState ?? status?.relay ?? null;
+  const lowOverpowerTripped =
+    effectiveRelay?.lowOn === false &&
+    (effectiveRelay?.lowOverpowerLatched === true || effectiveRelay?.reason === "low_overpower");
 
   const handleToggleSafety = useCallback(
     async (next: boolean) => {
@@ -543,6 +549,70 @@ export default function IotSettingsScreen() {
                     }
                   />
                 </View>
+                <View style={[styles.lineSensorsBox, styles.rowDivider]}>
+                  <Text style={styles.lineSensorsHeading}>Per-Line PZEM Sensors</Text>
+                  {[
+                    {
+                      key: "low",
+                      title: "Low Load (PZEM #1 · Pin 25)",
+                      watts: reading.lowWatts,
+                      current: reading.lowCurrent,
+                      pf: reading.lowPowerFactor,
+                      valid: reading.lowValid,
+                      tripped: lowOverpowerTripped,
+                    },
+                    {
+                      key: "high",
+                      title: "High Load (PZEM #2 · Pin 26)",
+                      watts: reading.highWatts,
+                      current: reading.highCurrent,
+                      pf: reading.highPowerFactor,
+                      valid: reading.highValid,
+                      tripped: false,
+                    },
+                  ].map((line) => {
+                    const hasLineData = line.watts !== undefined;
+                    const badgeLabel = line.tripped
+                      ? "Overload Trip"
+                      : !hasLineData
+                        ? "—"
+                        : line.valid === false
+                          ? "No AC"
+                          : "Active";
+                    const badgeColor = line.tripped
+                      ? colors.red
+                      : !hasLineData || line.valid === false
+                        ? colors.amber
+                        : colors.green;
+                    return (
+                      <View key={line.key} style={styles.lineSensorRow}>
+                        <View style={styles.lineSensorHeader}>
+                          <Text style={styles.lineSensorTitle}>{line.title}</Text>
+                          <View
+                            style={[
+                              styles.safetyBadge,
+                              {
+                                backgroundColor: badgeColor + "20",
+                                borderColor: badgeColor + "40",
+                              },
+                            ]}
+                          >
+                            <Text style={[styles.safetyBadgeText, { color: badgeColor }]}>
+                              {badgeLabel}
+                            </Text>
+                          </View>
+                        </View>
+                        <Text style={styles.lineSensorMetrics}>
+                          {hasLineData
+                            ? `${formatPower(line.watts!)}  ·  ${
+                                line.current !== undefined ? `${line.current.toFixed(2)} A` : "—"
+                              }  ·  PF ${line.pf !== undefined ? line.pf.toFixed(2) : "—"}`
+                            : "—"}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </View>
                 <View style={[styles.sourceRow, styles.rowDivider]}>
                   <Ionicons
                     name={isLive ? "radio-outline" : "time-outline"}
@@ -641,7 +711,7 @@ export default function IotSettingsScreen() {
               </View>
               <View style={styles.rowBody}>
                 <View style={styles.heroTitleRow}>
-                  <Text style={styles.rowTitle}>Overload Cutoff</Text>
+                  <Text style={styles.rowTitle}>Low Load Overload Cutoff</Text>
                   <View
                     style={[
                       styles.safetyBadge,
@@ -665,8 +735,8 @@ export default function IotSettingsScreen() {
                 </View>
                 <Text style={styles.rowSubtitle}>
                   {effectiveSafetyEnabled
-                    ? `Auto-trips relay if sustained load exceeds ${effectiveSafetyThreshold.toLocaleString()} W`
-                    : "Overload cutoff is disabled. Relay will not auto-trip on high power."}
+                    ? `Auto-trips Low Load line (Pin 25) if sustained load reaches ${effectiveSafetyThreshold.toLocaleString()} W. High Load stays on.`
+                    : "Overload cutoff is disabled. Low Load relay will not auto-trip on high power."}
                 </Text>
               </View>
               {safetyPending ? (
@@ -681,6 +751,17 @@ export default function IotSettingsScreen() {
                 />
               )}
             </View>
+
+            {lowOverpowerTripped && (
+              <View style={[styles.tripAlertStrip, styles.rowDivider]}>
+                <AlertTriangle size={16} color={colors.red} />
+                <Text style={styles.tripAlertText}>
+                  Low Load line (Pin 25) tripped off at{" "}
+                  {effectiveSafetyThreshold.toLocaleString()} W. Unplug excess appliances, then
+                  re-enable the Low Load line from Power Control.
+                </Text>
+              </View>
+            )}
 
             {effectiveSafetyEnabled && (
               <View style={[styles.thresholdContainer, styles.rowDivider]}>
@@ -719,7 +800,7 @@ export default function IotSettingsScreen() {
           <Text style={styles.footnote}>
             {safetyError !== null
               ? safetyError
-              : "Disable this or raise the threshold if high-inrush appliances like air conditioners or refrigerators trip the relay during compressor startup."}
+              : "Monitors PZEM #1 (Low Load) and selectively cuts only the Low Load relay (Pin 25) while keeping High Load appliances running."}
           </Text>
         </View>
 
@@ -1512,6 +1593,59 @@ function createStyles(colors: ThemeColors, fontScale: number) {
       color: colors.text,
       fontSize: 12 * fontScale,
       fontWeight: "600",
+    },
+    lineSensorsBox: {
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      gap: 10,
+    },
+    lineSensorsHeading: {
+      color: colors.sub,
+      fontSize: 11 * fontScale,
+      fontWeight: "700",
+      textTransform: "uppercase",
+      letterSpacing: 0.5,
+    },
+    lineSensorRow: {
+      backgroundColor: colors.surface,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      gap: 4,
+    },
+    lineSensorHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 8,
+    },
+    lineSensorTitle: {
+      color: colors.text,
+      fontSize: 13 * fontScale,
+      fontWeight: "600",
+      flex: 1,
+    },
+    lineSensorMetrics: {
+      color: colors.sub,
+      fontSize: 12 * fontScale,
+      fontVariant: ["tabular-nums"],
+    },
+    tripAlertStrip: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 8,
+      backgroundColor: colors.red + "14",
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    tripAlertText: {
+      color: colors.red,
+      fontSize: 12 * fontScale,
+      lineHeight: 17 * fontScale,
+      fontWeight: "600",
+      flex: 1,
     },
   });
 }

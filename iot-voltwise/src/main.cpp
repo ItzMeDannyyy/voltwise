@@ -26,9 +26,13 @@
 // Factory Reset / Setup trigger button pin (ESP32 BOOT button is GPIO 0)
 const int RESET_BUTTON_PIN = 0;
 
-// PZEM UART pins
-const int PZEM_RX_PIN = 16; // ESP32 RX2 receives from PZEM TX
-const int PZEM_TX_PIN = 17; // ESP32 TX2 sends to PZEM RX
+// Dual PZEM-004T UART pins
+// PZEM #1 (Low Load Line, Pin 25) -> Hardware Serial2
+const int PZEM_LOW_RX_PIN = 16; // ESP32 RX2 receives from PZEM #1 TX
+const int PZEM_LOW_TX_PIN = 17; // ESP32 TX2 sends to PZEM #1 RX
+// PZEM #2 (High Load Line, Pin 26) -> Hardware Serial1 (explicit pins; defaults 9/10 hit SPI flash)
+const int PZEM_HIGH_RX_PIN = 32; // ESP32 RX1 receives from PZEM #2 TX
+const int PZEM_HIGH_TX_PIN = 33; // ESP32 TX1 sends to PZEM #2 RX
 
 // Relay pins (2-channel relay module)
 // Pin 25: Low Voltage / Low Load line (e.g. 10A relays: Outlets, Smart TV, Rice Cooker, Chargers, Lights)
@@ -83,7 +87,7 @@ const unsigned long SENSOR_READ_INTERVAL_MS = 2000;
 const bool DIAGNOSTIC_MODE = true;
 
 // How many times to re-attempt a read before declaring failure.
-const int SENSOR_READ_RETRIES = 3;
+const int SENSOR_READ_RETRIES = 2;
 
 // Shutdown countdown: once current above this threshold is detected, a
 // countdown starts and power is cut when it reaches zero. The threshold is
@@ -174,10 +178,11 @@ emyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=
 )CERT";
 
 // =========================
-// PZEM Object
+// Dual PZEM Objects
 // =========================
 
-PZEM004Tv30 pzem(Serial2, PZEM_RX_PIN, PZEM_TX_PIN);
+PZEM004Tv30 pzemLow(Serial2, PZEM_LOW_RX_PIN, PZEM_LOW_TX_PIN);
+PZEM004Tv30 pzemHigh(Serial1, PZEM_HIGH_RX_PIN, PZEM_HIGH_TX_PIN);
 
 // =========================
 // 1.3" 240x240 ST7789 TFT LCD Display Object (7-Pin Hardware SPI: SDA=19, SCL=18, DC=23, RST=4, CS=5)
@@ -210,6 +215,10 @@ struct PowerReadings
 
 PowerReadings latestReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 bool latestReadingsValid = false;
+PowerReadings latestLowReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+bool latestLowValid = false;
+PowerReadings latestHighReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+bool latestHighValid = false;
 unsigned long highLineJustActivatedTime = 0;
 
 // =========================
@@ -227,11 +236,13 @@ void writeRelayPin(int pin, bool turnOn);
 void tickStaggeredPowerActivation();
 void checkSmartHybridBootPower();
 
-PowerReadings readPowerSensor();
+PowerReadings readPowerSensor(PZEM004Tv30 &sensor);
+bool readSensorWithRetries(PZEM004Tv30 &sensor, const char *label, PowerReadings &out);
+PowerReadings combinePowerReadings(const PowerReadings &low, bool lowValid, const PowerReadings &high, bool highValid);
 bool readingsAreValid(PowerReadings readings);
-void printReadings(PowerReadings readings);
-void handlePowerSafety(PowerReadings readings);
-void printDiagnostics(PowerReadings readings);
+void printReadings(const char *label, PowerReadings readings);
+void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid);
+void printDiagnostics(const char *label, PZEM004Tv30 &sensor, PowerReadings readings);
 
 void updateShutdownCountdown(PowerReadings readings);
 void tickShutdownCountdown();
@@ -242,7 +253,7 @@ void maintainWifi();
 void maintainTimeSync();
 void maintainMqtt();
 void onMqttMessage(char *topic, byte *payload, unsigned int length);
-void publishTelemetry(PowerReadings readings);
+void publishTelemetry(PowerReadings total, PowerReadings low, bool lowValid, PowerReadings high, bool highValid);
 void publishRelayState();
 void publishSafetyState();
 void publishCountdownState();
@@ -254,7 +265,10 @@ void publishCountdownState();
 bool relaysAreOn = false;
 bool highLineOn = false;
 bool lowLineOn = false;
-const char *relayReason = "boot"; // "boot" | "remote" | "overpower" | "countdown"
+const char *relayReason = "boot"; // "boot" | "remote" | "overpower" | "low_overpower" | "countdown"
+
+// Latched when Low Load PZEM reaches >= maxAllowedPowerWatts; cuts ONLY Low Load (Pin 25)
+bool lowLineOverpowerLatched = false;
 
 // Staggered power-up state for High Load Line (Pin 26)
 bool highLinePendingOn = false;
@@ -348,10 +362,11 @@ void setup()
 
   Serial.begin(115200);
 
-  // CRITICAL: Explicitly initialize HardwareSerial 2 for PZEM-004T at 9600 baud.
-  // Global constructors execute before the Arduino ESP32 core clock & GPIO matrix setup,
-  // which can leave Serial2 uninitialized or mapped to default pins.
-  Serial2.begin(9600, SERIAL_8N1, PZEM_RX_PIN, PZEM_TX_PIN);
+  // CRITICAL: Explicitly initialize HardwareSerial 2 (Low Load PZEM) and HardwareSerial 1 (High Load PZEM)
+  // at 9600 baud. Global constructors execute before the Arduino ESP32 core clock & GPIO matrix setup,
+  // which can leave UARTs uninitialized or mapped to unsafe default pins (Serial1 defaults 9/10 hit SPI flash).
+  Serial2.begin(9600, SERIAL_8N1, PZEM_LOW_RX_PIN, PZEM_LOW_TX_PIN);
+  Serial1.begin(9600, SERIAL_8N1, PZEM_HIGH_RX_PIN, PZEM_HIGH_TX_PIN);
 
   // Initialize NVS storage
   ConfigManager::begin();
@@ -372,7 +387,7 @@ void setup()
   esp_reset_reason_t rstReason = esp_reset_reason();
   Serial.println();
   Serial.println("==================================================");
-  Serial.println("ESP32 + PZEM-004T + 2-Channel Relay Started");
+  Serial.println("ESP32 + Dual PZEM-004T + 2-Channel Relay Started");
   Serial.print("Boot Reset Reason: ");
   Serial.println((int)rstReason);
   if (rstReason == ESP_RST_BROWNOUT)
@@ -381,7 +396,12 @@ void setup()
     Serial.println(" Brownout protection disabled in firmware to absorb load inrush.");
   }
   Serial.println("==================================================");
-  Serial.println("Relay mapping: Pin 25 = Low Power Line, Pin 26 = High Power Line");
+  Serial.println("Sensor mapping: PZEM #1 Low Load  = Serial2 (RX 16, TX 17)");
+  Serial.println("                PZEM #2 High Load = Serial1 (RX 32, TX 33)");
+  Serial.println("Relay mapping:  Pin 25 = Low Power Line, Pin 26 = High Power Line");
+  Serial.print  ("Low Load Cutoff: ");
+  Serial.print  (maxAllowedPowerWatts, 0);
+  Serial.println(" W (cuts Pin 25 only)");
   Serial.print  ("Smart Hybrid Active: Relays held OFF. Waiting up to ");
   Serial.print  (NETWORK_CONNECT_TIMEOUT_SEC);
   Serial.println("s for Wi-Fi before autonomous power-up.");
@@ -425,8 +445,8 @@ void setup()
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(onMqttMessage);
   // Default buffer is 256 B and publish() silently drops anything larger
-  // (topic + JSON payload); 512 gives comfortable headroom.
-  mqtt.setBufferSize(512);
+  // (topic + JSON payload); 768 gives comfortable headroom for dual-PZEM telemetry.
+  mqtt.setBufferSize(768);
   mqtt.setKeepAlive(30);
   mqtt.setSocketTimeout(10);
 }
@@ -454,53 +474,63 @@ void loop()
   {
     lastSensorReadTime = currentTime;
 
-    // Retry a few times before giving up — a single dropped Modbus frame
-    // shouldn't be reported as a hard failure.
-    PowerReadings readings;
-    bool valid = false;
-    for (int attempt = 1; attempt <= SENSOR_READ_RETRIES; attempt++)
-    {
-      if (ProvisioningServer::active())
-      {
-        ProvisioningServer::handleClient();
-      }
-      readings = readPowerSensor();
-      if (readingsAreValid(readings))
-      {
-        valid = true;
-        break;
-      }
-      if (DIAGNOSTIC_MODE)
-      {
-        Serial.print("Read attempt ");
-        Serial.print(attempt);
-        Serial.println(" failed (NaN). Retrying...");
-      }
-    }
+    PowerReadings lowReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    PowerReadings highReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 
-    if (valid)
+    bool lowValid = readSensorWithRetries(pzemLow, "Low Load (Serial2)", lowReadings);
+    bool highValid = readSensorWithRetries(pzemHigh, "High Load (Serial1)", highReadings);
+
+    if (lowValid)
     {
-      latestReadings = readings;
-      latestReadingsValid = true;
-      printReadings(readings);
-      publishTelemetry(readings);
-      handlePowerSafety(readings);
-      updateShutdownCountdown(readings);
+      latestLowReadings = lowReadings;
+      latestLowValid = true;
+      printReadings("LOW LOAD (PZEM #1)", lowReadings);
     }
     else
     {
-      latestReadingsValid = false;
-      Serial.println("Sensor reading failed. Check PZEM wiring, AC input, RX/TX, and GND.");
+      latestLowValid = false;
+      latestLowReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+      Serial.println("[LOW LOAD PZEM #1] Sensor reading failed. Check Serial2 (16/17), AC input, and GND.");
       if (DIAGNOSTIC_MODE)
       {
-        printDiagnostics(readings);
+        printDiagnostics("LOW LOAD (PZEM #1)", pzemLow, lowReadings);
       }
-      // CRITICAL: Even if the PZEM sensor has no AC mains voltage connected (e.g. testing on USB),
-      // we still publish baseline telemetry so the backend and mobile app recognize the device
-      // as LIVE and ONLINE rather than displaying "Device offline".
-      PowerReadings zeroReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
-      latestReadings = zeroReadings;
-      publishTelemetry(zeroReadings);
+    }
+
+    if (highValid)
+    {
+      latestHighReadings = highReadings;
+      latestHighValid = true;
+      printReadings("HIGH LOAD (PZEM #2)", highReadings);
+    }
+    else
+    {
+      latestHighValid = false;
+      latestHighReadings = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+      Serial.println("[HIGH LOAD PZEM #2] Sensor reading failed. Check Serial1 (32/33), AC input, and GND.");
+      if (DIAGNOSTIC_MODE)
+      {
+        printDiagnostics("HIGH LOAD (PZEM #2)", pzemHigh, highReadings);
+      }
+    }
+
+    latestReadings = combinePowerReadings(latestLowReadings, latestLowValid, latestHighReadings, latestHighValid);
+    latestReadingsValid = latestLowValid || latestHighValid;
+
+    if (latestReadingsValid)
+    {
+      printReadings("COMBINED TOTAL", latestReadings);
+    }
+
+    // Always publish telemetry (zeros if no AC input on USB bench) so backend & app stay LIVE.
+    publishTelemetry(latestReadings, latestLowReadings, latestLowValid, latestHighReadings, latestHighValid);
+
+    // Overload safety monitors ONLY the Low Load PZEM and trips ONLY Pin 25.
+    handlePowerSafety(latestLowReadings, latestLowValid);
+
+    if (latestReadingsValid)
+    {
+      updateShutdownCountdown(latestReadings);
     }
 
     Serial.println("----------------------------------");
@@ -766,11 +796,11 @@ void checkSmartHybridBootPower()
 // const float IOT_PARASITIC_OFFSET_WATTS = 3.7f;
 const float IDLE_CUTOFF_WATTS = 2.5f;
 
-PowerReadings readPowerSensor()
+PowerReadings readPowerSensor(PZEM004Tv30 &sensor)
 {
   PowerReadings readings;
 
-  readings.voltage = pzem.voltage();
+  readings.voltage = sensor.voltage();
 
   // If voltage is NaN, the PZEM is not replying or has no AC input.
   // Return immediately to avoid 5 additional blocking 100ms timeouts on current, power, etc.
@@ -784,8 +814,8 @@ PowerReadings readPowerSensor()
     return readings;
   }
 
-  float rawCurrent = pzem.current();
-  float rawPower = pzem.power();
+  float rawCurrent = sensor.current();
+  float rawPower = sensor.power();
 
   if (!isnan(rawPower) && rawPower <= IDLE_CUTOFF_WATTS)
   {
@@ -800,11 +830,91 @@ PowerReadings readPowerSensor()
     readings.current = rawCurrent;
   }
 
-  readings.energy = pzem.energy();
-  readings.frequency = pzem.frequency();
-  readings.powerFactor = pzem.pf();
+  readings.energy = sensor.energy();
+  readings.frequency = sensor.frequency();
+  readings.powerFactor = sensor.pf();
 
   return readings;
+}
+
+bool readSensorWithRetries(PZEM004Tv30 &sensor, const char *label, PowerReadings &out)
+{
+  for (int attempt = 1; attempt <= SENSOR_READ_RETRIES; attempt++)
+  {
+    if (ProvisioningServer::active())
+    {
+      ProvisioningServer::handleClient();
+    }
+    out = readPowerSensor(sensor);
+    if (readingsAreValid(out))
+    {
+      return true;
+    }
+    if (DIAGNOSTIC_MODE)
+    {
+      Serial.print("[");
+      Serial.print(label);
+      Serial.print("] Read attempt ");
+      Serial.print(attempt);
+      Serial.println(" failed (NaN). Retrying...");
+    }
+  }
+  return false;
+}
+
+PowerReadings combinePowerReadings(const PowerReadings &low, bool lowValid, const PowerReadings &high, bool highValid)
+{
+  PowerReadings combined = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+  if (!lowValid && !highValid)
+  {
+    return combined;
+  }
+
+  float lowW = lowValid ? low.power : 0.0f;
+  float highW = highValid ? high.power : 0.0f;
+  combined.power = lowW + highW;
+
+  float lowA = lowValid ? low.current : 0.0f;
+  float highA = highValid ? high.current : 0.0f;
+  combined.current = lowA + highA;
+
+  combined.energy = (lowValid ? low.energy : 0.0f) + (highValid ? high.energy : 0.0f);
+
+  if (lowValid && highValid)
+  {
+    combined.voltage = (low.voltage + high.voltage) * 0.5f;
+    combined.frequency = (low.frequency + high.frequency) * 0.5f;
+  }
+  else if (lowValid)
+  {
+    combined.voltage = low.voltage;
+    combined.frequency = low.frequency;
+  }
+  else
+  {
+    combined.voltage = high.voltage;
+    combined.frequency = high.frequency;
+  }
+
+  if (combined.voltage > 0.0f && combined.current > 0.0f)
+  {
+    float pf = combined.power / (combined.voltage * combined.current);
+    if (pf < 0.0f)
+      pf = 0.0f;
+    if (pf > 1.0f)
+      pf = 1.0f;
+    combined.powerFactor = pf;
+  }
+  else if (lowValid && !highValid)
+  {
+    combined.powerFactor = low.powerFactor;
+  }
+  else if (highValid && !lowValid)
+  {
+    combined.powerFactor = high.powerFactor;
+  }
+
+  return combined;
 }
 
 bool readingsAreValid(PowerReadings readings)
@@ -842,8 +952,12 @@ bool readingsAreValid(PowerReadings readings)
   return true;
 }
 
-void printReadings(PowerReadings readings)
+void printReadings(const char *label, PowerReadings readings)
 {
+  Serial.print("=== ");
+  Serial.print(label);
+  Serial.println(" ===");
+
   Serial.print("Voltage: ");
   Serial.print(readings.voltage);
   Serial.println(" V");
@@ -876,11 +990,13 @@ void printReadings(PowerReadings readings)
 //     the PZEM just isn't powered by AC: check live mains on the voltage terminals.
 //   - Only some fields nan                                      -> intermittent
 //     wiring/noise: reseat connectors, shorten UART wires, add common ground.
-void printDiagnostics(PowerReadings readings)
+void printDiagnostics(const char *label, PZEM004Tv30 &sensor, PowerReadings readings)
 {
-  Serial.println(">>> DIAGNOSTICS <<<");
+  Serial.print(">>> DIAGNOSTICS [");
+  Serial.print(label);
+  Serial.println("] <<<");
 
-  uint8_t address = pzem.readAddress();
+  uint8_t address = sensor.readAddress();
   Serial.print("PZEM slave address: 0x");
   Serial.println(address, HEX);
   Serial.println("  (default is 0xF8. 0x00/0xFF usually means no UART reply.)");
@@ -912,31 +1028,35 @@ void printDiagnostics(PowerReadings readings)
 // Safety / Control Logic
 // =========================
 
-void handlePowerSafety(PowerReadings readings)
+void handlePowerSafety(const PowerReadings &lowReadings, bool lowValid)
 {
-  // If safety cutoff is toggled OFF by the user, do not trip
-  if (!safetyCutoffEnabled)
+  static int overpowerConsecutiveReads = 0;
+
+  // If safety cutoff is disabled, Low Load PZEM is unreadable, or Low Load relay is already OFF, reset counter.
+  if (!safetyCutoffEnabled || !lowValid || !lowLineOn)
   {
+    overpowerConsecutiveReads = 0;
     return;
   }
 
-  static int overpowerConsecutiveReads = 0;
-
-  if (readings.power > maxAllowedPowerWatts)
+  if (lowReadings.power >= maxAllowedPowerWatts)
   {
     overpowerConsecutiveReads++;
     // Inrush surge tolerance: require 2 consecutive reads (> 2-4 seconds) to trigger cutoff
     if (overpowerConsecutiveReads >= 2)
     {
-      Serial.println("WARNING: Power sustained above threshold!");
-      Serial.println("Turning all relays OFF for safety.");
+      Serial.println("WARNING: Low Load power sustained at/above threshold!");
+      Serial.print("  Low Load Power: ");
+      Serial.print(lowReadings.power);
+      Serial.print(" W >= ");
+      Serial.print(maxAllowedPowerWatts);
+      Serial.println(" W");
+      Serial.println("Turning ONLY Low Load Line (Pin 25) OFF. High Load Line (Pin 26) remains ON.");
 
-      // Latch so nothing re-enables power automatically. A remote ON command
-      // can clear the latch, but if the load is still over the limit this
-      // safety simply fires again on the next reading.
-      powerShutDown = true;
-      countdownActive = false;
-      applyRelays(false, "overpower");
+      // Latch ONLY the Low Load line; a remote low:ON or all:ON command clears this latch.
+      lowLineOverpowerLatched = true;
+      overpowerConsecutiveReads = 0;
+      applyLineRelay("low", false, "low_overpower");
     }
   }
   else
@@ -1540,6 +1660,10 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
     powerShutDown = false;
     countdownActive = false;
     remoteOverride = true;
+    if (strcmp(line, "low") == 0 || strcmp(line, "all") == 0)
+    {
+      lowLineOverpowerLatched = false;
+    }
   }
   else if (strcmp(line, "all") == 0)
   {
@@ -1568,7 +1692,7 @@ void onMqttMessage(char *topic, byte *payload, unsigned int length)
 // Timestamp of last telemetry publication in millis(), to compute interval delta kWh
 static unsigned long lastTelemetryTimeMs = 0;
 
-void publishTelemetry(PowerReadings readings)
+void publishTelemetry(PowerReadings total, PowerReadings low, bool lowValid, PowerReadings high, bool highValid)
 {
   if (!mqtt.connected())
   {
@@ -1593,21 +1717,36 @@ void publishTelemetry(PowerReadings readings)
   }
   lastTelemetryTimeMs = nowMs;
 
-  float powerWatts = isnan(readings.power) ? 0.0f : readings.power;
+  float powerWatts = isnan(total.power) ? 0.0f : total.power;
   // Calculate interval energy (kWh) from active power: (Watts * elapsed hours) / 1000
   float deltaKwh = (powerWatts > 0.0f) ? (powerWatts * elapsedHours / 1000.0f) : 0.0f;
 
   JsonDocument doc;
-  doc["voltage"] = isnan(readings.voltage) ? 0.0f : readings.voltage;
-  doc["current"] = isnan(readings.current) ? 0.0f : readings.current;
+  doc["voltage"] = isnan(total.voltage) ? 0.0f : total.voltage;
+  doc["current"] = isnan(total.current) ? 0.0f : total.current;
   doc["watts"] = powerWatts;
   doc["kwh"] = deltaKwh;
-  doc["totalKwh"] = isnan(readings.energy) ? 0.0f : readings.energy;
-  doc["frequency"] = isnan(readings.frequency) ? 0.0f : readings.frequency;
-  doc["powerFactor"] = isnan(readings.powerFactor) ? 0.0f : readings.powerFactor;
+  doc["totalKwh"] = isnan(total.energy) ? 0.0f : total.energy;
+  doc["frequency"] = isnan(total.frequency) ? 0.0f : total.frequency;
+  doc["powerFactor"] = isnan(total.powerFactor) ? 0.0f : total.powerFactor;
+
+  doc["lowWatts"] = (lowValid && !isnan(low.power)) ? low.power : 0.0f;
+  doc["lowCurrent"] = (lowValid && !isnan(low.current)) ? low.current : 0.0f;
+  doc["lowVoltage"] = (lowValid && !isnan(low.voltage)) ? low.voltage : 0.0f;
+  doc["lowTotalKwh"] = (lowValid && !isnan(low.energy)) ? low.energy : 0.0f;
+  doc["lowPowerFactor"] = (lowValid && !isnan(low.powerFactor)) ? low.powerFactor : 0.0f;
+  doc["lowValid"] = lowValid;
+
+  doc["highWatts"] = (highValid && !isnan(high.power)) ? high.power : 0.0f;
+  doc["highCurrent"] = (highValid && !isnan(high.current)) ? high.current : 0.0f;
+  doc["highVoltage"] = (highValid && !isnan(high.voltage)) ? high.voltage : 0.0f;
+  doc["highTotalKwh"] = (highValid && !isnan(high.energy)) ? high.energy : 0.0f;
+  doc["highPowerFactor"] = (highValid && !isnan(high.powerFactor)) ? high.powerFactor : 0.0f;
+  doc["highValid"] = highValid;
+
   doc["ms"] = nowMs;
 
-  char buffer[256];
+  char buffer[512];
   size_t length = serializeJson(doc, buffer, sizeof(buffer));
 
   if (!mqtt.publish(topicTelemetry.c_str(), (const uint8_t *)buffer, length, false))
@@ -1629,9 +1768,10 @@ void publishRelayState()
   doc["lowOn"] = lowLineOn;
   doc["staggering"] = highLinePendingOn;
   doc["staggerSeconds"] = INTERVAL_TIME;
+  doc["lowOverpowerLatched"] = lowLineOverpowerLatched;
   doc["reason"] = relayReason;
 
-  char buffer[160];
+  char buffer[224];
   size_t length = serializeJson(doc, buffer, sizeof(buffer));
 
   // Retained: subscribers get the current relay state immediately on connect.
@@ -1971,51 +2111,55 @@ void updateOledDisplay()
   // STAGE 4: Live Electricity Telemetry Dashboard + Line 1 & Line 2 ON/OFF States
   // -----------------------------------------------------------------
   static bool prevLowLine = false;
+  static bool prevLowTripped = false;
   static bool prevHighLine = false;
   static int prevNetState = -1;
+  static String prevWifiBanner = "";
 
   if (stageChanged)
   {
     tft.fillScreen(COLOR_BG);
-    // Top Status Bar
-    tft.fillRect(0, 0, 320, 30, COLOR_CARD);
-    tft.drawFastHLine(0, 30, 320, COLOR_BORDER);
+    // Top Status Bar (y = 0..26)
+    tft.fillRect(0, 0, 320, 26, COLOR_CARD);
+    tft.drawFastHLine(0, 26, 320, COLOR_BORDER);
     tft.setTextColor(COLOR_CYAN, COLOR_CARD);
     tft.setTextSize(2);
-    tft.setCursor(10, 7);
+    tft.setCursor(10, 5);
     tft.print("VOLTWISE");
 
-    // Main Active Power Card (Watts)
-    tft.fillRoundRect(8, 36, 304, 54, 8, COLOR_CARD);
-    tft.drawRoundRect(8, 36, 304, 54, 8, COLOR_BORDER);
+    // Main Total Power Card (y = 53..97)
+    tft.fillRoundRect(8, 53, 304, 44, 8, COLOR_CARD);
+    tft.drawRoundRect(8, 53, 304, 44, 8, COLOR_BORDER);
     tft.setTextColor(COLOR_MUTED, COLOR_CARD);
     tft.setTextSize(1);
-    tft.setCursor(16, 42);
-    tft.print("ACTIVE POWER");
+    tft.setCursor(16, 57);
+    tft.print("TOTAL POWER");
 
     // 2x2 Grid Outlines: Voltage, Current, Energy, Power Factor
     // Col 1: x=8, w=148; Col 2: x=164, w=148
-    tft.fillRoundRect(8, 96, 148, 40, 6, COLOR_CARD);
+    tft.fillRoundRect(8, 101, 148, 32, 6, COLOR_CARD);
     tft.setTextColor(COLOR_MUTED, COLOR_CARD);
     tft.setTextSize(1);
-    tft.setCursor(14, 101);
+    tft.setCursor(14, 104);
     tft.print("VOLTAGE");
 
-    tft.fillRoundRect(164, 96, 148, 40, 6, COLOR_CARD);
-    tft.setCursor(170, 101);
+    tft.fillRoundRect(164, 101, 148, 32, 6, COLOR_CARD);
+    tft.setCursor(170, 104);
     tft.print("CURRENT");
 
-    tft.fillRoundRect(8, 142, 148, 40, 6, COLOR_CARD);
-    tft.setCursor(14, 147);
+    tft.fillRoundRect(8, 137, 148, 32, 6, COLOR_CARD);
+    tft.setCursor(14, 140);
     tft.print("ENERGY (kWh)");
 
-    tft.fillRoundRect(164, 142, 148, 40, 6, COLOR_CARD);
-    tft.setCursor(170, 147);
+    tft.fillRoundRect(164, 137, 148, 32, 6, COLOR_CARD);
+    tft.setCursor(170, 140);
     tft.print("POWER FACTOR");
 
     prevLowLine = !lowLineOn;
+    prevLowTripped = !lowLineOverpowerLatched;
     prevHighLine = !highLineOn;
     prevNetState = -1;
+    prevWifiBanner = "";
   }
 
   // Update Network Badge only when state changes
@@ -2035,31 +2179,74 @@ void updateOledDisplay()
     tft.setTextSize(1);
     if (netState == 3)
     {
-      tft.fillRoundRect(228, 6, 84, 18, 4, COLOR_GREEN);
+      tft.fillRoundRect(228, 4, 84, 18, 4, COLOR_GREEN);
       tft.setTextColor(COLOR_BLACK, COLOR_GREEN);
-      tft.setCursor(236, 11);
+      tft.setCursor(236, 9);
       tft.print("MQTT LIVE");
     }
     else if (netState == 2)
     {
-      tft.fillRoundRect(228, 6, 84, 18, 4, COLOR_AMBER);
+      tft.fillRoundRect(228, 4, 84, 18, 4, COLOR_AMBER);
       tft.setTextColor(COLOR_BLACK, COLOR_AMBER);
-      tft.setCursor(236, 11);
+      tft.setCursor(236, 9);
       tft.print("WIFI ONLY");
     }
     else if (netState == 1)
     {
-      tft.fillRoundRect(228, 6, 84, 18, 4, COLOR_AMBER);
+      tft.fillRoundRect(228, 4, 84, 18, 4, COLOR_AMBER);
       tft.setTextColor(COLOR_BLACK, COLOR_AMBER);
-      tft.setCursor(240, 11);
+      tft.setCursor(240, 9);
       tft.print("AP SETUP");
     }
     else
     {
-      tft.fillRoundRect(228, 6, 84, 18, 4, COLOR_RED);
+      tft.fillRoundRect(228, 4, 84, 18, 4, COLOR_RED);
       tft.setTextColor(COLOR_WHITE, COLOR_RED);
-      tft.setCursor(242, 11);
+      tft.setCursor(242, 9);
       tft.print("OFFLINE");
+    }
+  }
+
+  // Enlarged Wi-Fi Connected Strip (y = 27..49, text size 2)
+  String wifiBanner;
+  uint16_t wifiPrefixColor = COLOR_RED;
+  String wifiPrefixText;
+  String wifiValueText = "";
+  if (WiFi.status() == WL_CONNECTED)
+  {
+    String ssid = WiFi.SSID().substring(0, 19);
+    wifiBanner = "C:" + ssid;
+    wifiPrefixColor = COLOR_GREEN;
+    wifiPrefixText = "WiFi: ";
+    wifiValueText = ssid;
+  }
+  else if (ProvisioningServer::active())
+  {
+    String ap = ProvisioningServer::getApSsid().substring(0, 21);
+    wifiBanner = "A:" + ap;
+    wifiPrefixColor = COLOR_AMBER;
+    wifiPrefixText = "AP: " + ap;
+  }
+  else
+  {
+    wifiBanner = "D:OFFLINE";
+    wifiPrefixColor = COLOR_RED;
+    wifiPrefixText = "WiFi: OFFLINE";
+  }
+
+  if (wifiBanner != prevWifiBanner)
+  {
+    prevWifiBanner = wifiBanner;
+    tft.fillRect(0, 27, 320, 22, COLOR_BG);
+    tft.drawFastHLine(0, 49, 320, COLOR_BORDER);
+    tft.setTextSize(2);
+    tft.setCursor(10, 31);
+    tft.setTextColor(wifiPrefixColor, COLOR_BG);
+    tft.print(wifiPrefixText);
+    if (wifiValueText.length() > 0)
+    {
+      tft.setTextColor(COLOR_WHITE, COLOR_BG);
+      tft.print(wifiValueText);
     }
   }
 
@@ -2069,24 +2256,34 @@ void updateOledDisplay()
   float kwh = isnan(latestReadings.energy) ? 0.0f : latestReadings.energy;
   float pf = isnan(latestReadings.powerFactor) ? 0.0f : latestReadings.powerFactor;
 
-  // Sensor AC status indicator
+  // Sensor AC status indicator (dual PZEM health)
   tft.setTextSize(1);
-  tft.setCursor(215, 42);
-  if (!latestReadingsValid)
+  tft.setCursor(215, 57);
+  if (latestLowValid && latestHighValid)
+  {
+    tft.setTextColor(COLOR_GREEN, COLOR_CARD);
+    tft.print("2/2 PZEM   ");
+  }
+  else if (latestLowValid)
+  {
+    tft.setTextColor(COLOR_CYAN, COLOR_CARD);
+    tft.print("LOW PZEM   ");
+  }
+  else if (latestHighValid)
+  {
+    tft.setTextColor(COLOR_CYAN, COLOR_CARD);
+    tft.print("HIGH PZEM  ");
+  }
+  else
   {
     tft.setTextColor(COLOR_AMBER, COLOR_CARD);
     tft.print("NO AC INPUT");
   }
-  else
-  {
-    tft.setTextColor(COLOR_GREEN, COLOR_CARD);
-    tft.print("AC SENSING ");
-  }
 
-  // Active Power Value
+  // Combined Total Power Value
   tft.setTextColor(COLOR_WHITE, COLOR_CARD);
   tft.setTextSize(3);
-  tft.setCursor(16, 56);
+  tft.setCursor(16, 69);
   if (w >= 1000.0f)
   {
     tft.printf("%-10s", (String(w / 1000.0f, 2) + " kW").c_str());
@@ -2099,84 +2296,152 @@ void updateOledDisplay()
   // Voltage Value
   tft.setTextColor(COLOR_CYAN, COLOR_CARD);
   tft.setTextSize(2);
-  tft.setCursor(14, 114);
+  tft.setCursor(14, 115);
   tft.printf("%-7s", (String(v, 1) + "V").c_str());
 
   // Current Value
   tft.setTextColor(COLOR_CYAN, COLOR_CARD);
   tft.setTextSize(2);
-  tft.setCursor(170, 114);
+  tft.setCursor(170, 115);
   tft.printf("%-7s", (String(a, 2) + "A").c_str());
 
   // Energy (kWh) Value
   tft.setTextColor(COLOR_WHITE, COLOR_CARD);
   tft.setTextSize(2);
-  tft.setCursor(14, 160);
+  tft.setCursor(14, 151);
   tft.printf("%-8s", String(kwh, 3).c_str());
 
   // PF Value
   tft.setTextColor(COLOR_WHITE, COLOR_CARD);
   tft.setTextSize(2);
-  tft.setCursor(170, 160);
+  tft.setCursor(170, 151);
   tft.printf("%-5s", String(pf, 2).c_str());
 
-  // Update 1st Line (LOW - Pin 25) badge only when state changes
-  if (lowLineOn != prevLowLine)
+  // Update 1st Line (LOW LOAD - Pin 25 / PZEM #1) card only when state changes
+  bool lowTripped = !lowLineOn && lowLineOverpowerLatched;
+  if (lowLineOn != prevLowLine || lowTripped != prevLowTripped)
   {
     prevLowLine = lowLineOn;
+    prevLowTripped = lowTripped;
     if (lowLineOn)
     {
-      tft.fillRoundRect(8, 188, 148, 44, 8, COLOR_GREEN);
+      tft.fillRoundRect(8, 173, 148, 62, 8, COLOR_GREEN);
       tft.setTextColor(COLOR_BLACK, COLOR_GREEN);
       tft.setTextSize(1);
-      tft.setCursor(24, 194);
-      tft.print("1ST LINE (LOW)");
-      tft.setTextSize(2);
-      tft.setCursor(68, 208);
+      tft.setCursor(16, 179);
+      tft.print("LOW LOAD");
+      tft.setCursor(134, 179);
       tft.print("ON");
     }
     else
     {
-      tft.fillRoundRect(8, 188, 148, 44, 8, COLOR_CARD);
-      tft.drawRoundRect(8, 188, 148, 44, 8, COLOR_RED);
-      tft.setTextColor(COLOR_MUTED, COLOR_CARD);
+      tft.fillRoundRect(8, 173, 148, 62, 8, COLOR_RED);
+      tft.setTextColor(COLOR_WHITE, COLOR_RED);
       tft.setTextSize(1);
-      tft.setCursor(24, 194);
-      tft.print("1ST LINE (LOW)");
-      tft.setTextColor(COLOR_RED, COLOR_CARD);
+      tft.setCursor(16, 179);
+      tft.print("LOW LOAD");
       tft.setTextSize(2);
-      tft.setCursor(62, 208);
+      tft.setCursor(16, 192);
       tft.print("OFF");
+      tft.setTextSize(1);
+      tft.setCursor(16, 216);
+      tft.print(lowTripped ? "OVERLOAD TRIP" : "CIRCUIT OFF");
     }
   }
 
-  // Update 2nd Line (HIGH - Pin 26) badge only when state changes
+  // Refresh live Low Load readings inside the green card without redrawing border
+  if (lowLineOn)
+  {
+    float lowW = (latestLowValid && !isnan(latestLowReadings.power)) ? latestLowReadings.power : 0.0f;
+    tft.setTextColor(COLOR_BLACK, COLOR_GREEN);
+    tft.setTextSize(2);
+    tft.setCursor(16, 192);
+    if (lowW >= 1000.0f)
+    {
+      tft.printf("%-10s", (String(lowW / 1000.0f, 2) + " kW").c_str());
+    }
+    else
+    {
+      tft.printf("%-10s", (String(lowW, 1) + " W").c_str());
+    }
+
+    char lowSub[24];
+    if (latestLowValid)
+    {
+      float lowA = isnan(latestLowReadings.current) ? 0.0f : latestLowReadings.current;
+      float lowV = isnan(latestLowReadings.voltage) ? 0.0f : latestLowReadings.voltage;
+      float lowPf = isnan(latestLowReadings.powerFactor) ? 0.0f : latestLowReadings.powerFactor;
+      snprintf(lowSub, sizeof(lowSub), "%.2fA %.0fV PF%.2f", lowA, lowV, lowPf);
+    }
+    else
+    {
+      snprintf(lowSub, sizeof(lowSub), "NO AC / SENSOR");
+    }
+    tft.setTextSize(1);
+    tft.setCursor(16, 216);
+    tft.printf("%-21s", lowSub);
+  }
+
+  // Update 2nd Line (HIGH LOAD - Pin 26 / PZEM #2) card only when state changes
   if (highLineOn != prevHighLine)
   {
     prevHighLine = highLineOn;
     if (highLineOn)
     {
-      tft.fillRoundRect(164, 188, 148, 44, 8, COLOR_GREEN);
+      tft.fillRoundRect(164, 173, 148, 62, 8, COLOR_GREEN);
       tft.setTextColor(COLOR_BLACK, COLOR_GREEN);
       tft.setTextSize(1);
-      tft.setCursor(176, 194);
-      tft.print("2ND LINE (HIGH)");
-      tft.setTextSize(2);
-      tft.setCursor(224, 208);
+      tft.setCursor(172, 179);
+      tft.print("HIGH LOAD");
+      tft.setCursor(290, 179);
       tft.print("ON");
     }
     else
     {
-      tft.fillRoundRect(164, 188, 148, 44, 8, COLOR_CARD);
-      tft.drawRoundRect(164, 188, 148, 44, 8, COLOR_RED);
-      tft.setTextColor(COLOR_MUTED, COLOR_CARD);
+      tft.fillRoundRect(164, 173, 148, 62, 8, COLOR_RED);
+      tft.setTextColor(COLOR_WHITE, COLOR_RED);
       tft.setTextSize(1);
-      tft.setCursor(176, 194);
-      tft.print("2ND LINE (HIGH)");
-      tft.setTextColor(COLOR_RED, COLOR_CARD);
+      tft.setCursor(172, 179);
+      tft.print("HIGH LOAD");
       tft.setTextSize(2);
-      tft.setCursor(218, 208);
+      tft.setCursor(172, 192);
       tft.print("OFF");
+      tft.setTextSize(1);
+      tft.setCursor(172, 216);
+      tft.print("CIRCUIT OFF");
     }
+  }
+
+  // Refresh live High Load readings inside the green card without redrawing border
+  if (highLineOn)
+  {
+    float highW = (latestHighValid && !isnan(latestHighReadings.power)) ? latestHighReadings.power : 0.0f;
+    tft.setTextColor(COLOR_BLACK, COLOR_GREEN);
+    tft.setTextSize(2);
+    tft.setCursor(172, 192);
+    if (highW >= 1000.0f)
+    {
+      tft.printf("%-10s", (String(highW / 1000.0f, 2) + " kW").c_str());
+    }
+    else
+    {
+      tft.printf("%-10s", (String(highW, 1) + " W").c_str());
+    }
+
+    char highSub[24];
+    if (latestHighValid)
+    {
+      float highA = isnan(latestHighReadings.current) ? 0.0f : latestHighReadings.current;
+      float highV = isnan(latestHighReadings.voltage) ? 0.0f : latestHighReadings.voltage;
+      float highPf = isnan(latestHighReadings.powerFactor) ? 0.0f : latestHighReadings.powerFactor;
+      snprintf(highSub, sizeof(highSub), "%.2fA %.0fV PF%.2f", highA, highV, highPf);
+    }
+    else
+    {
+      snprintf(highSub, sizeof(highSub), "NO AC / SENSOR");
+    }
+    tft.setTextSize(1);
+    tft.setCursor(172, 216);
+    tft.printf("%-21s", highSub);
   }
 }

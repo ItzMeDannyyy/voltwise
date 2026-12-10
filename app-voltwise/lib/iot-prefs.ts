@@ -173,7 +173,10 @@ export const RELAY_REASON_LABELS: Record<string, string> = {
   boot: "On since the device started",
   remote: "Switched from the app",
   overpower: "Safety cutoff — power limit exceeded",
+  low_overpower: "Low load safety cutoff — limit reached (High load active)",
   countdown: "Auto shutdown countdown finished",
+  network_connected: "Energized after Wi-Fi connected",
+  offline_fallback: "Energized in offline autonomous mode",
 };
 
 /**

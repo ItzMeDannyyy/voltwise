@@ -28,18 +28,32 @@
     "sample_count": 3664
   },
   {
+    "id": "electric_fan",
+    "appliance": "Electric Fan",
+    "category": "Electric Fan",
+    "mu_p": 42.61,
+    "mu_q": 5.85,
+    "mu_i": 0.181,
+    "mu_v": 237.3,
+    "mu_pf": 0.99,
+    "std_p": 0.93,
+    "std_q": 1.66,
+    "tolerance_radius": 15.0,
+    "sample_count": 1523
+  },
+  {
     "id": "electric_kettle",
     "appliance": "Electric Kettle",
     "category": "Electric Kettle",
-    "mu_p": 1858.51,
-    "mu_q": 20.55,
-    "mu_i": 8.082,
-    "mu_v": 230.1,
+    "mu_p": 1651.74,
+    "mu_q": 11.33,
+    "mu_i": 7.137,
+    "mu_v": 231.6,
     "mu_pf": 1.0,
-    "std_p": 180.21,
-    "std_q": 21.0,
-    "tolerance_radius": 453.57,
-    "sample_count": 166
+    "std_p": 261.01,
+    "std_q": 22.73,
+    "tolerance_radius": 655.0,
+    "sample_count": 328
   },
   {
     "id": "laptop_mode_1",
@@ -110,5 +124,19 @@
     "std_q": 60.06,
     "tolerance_radius": 243.8,
     "sample_count": 30
+  },
+  {
+    "id": "rice_cooker",
+    "appliance": "Rice Cooker",
+    "category": "Rice Cooker",
+    "mu_p": 540.47,
+    "mu_q": 0.0,
+    "mu_i": 2.327,
+    "mu_v": 232.0,
+    "mu_pf": 1.0,
+    "std_p": 3.9,
+    "std_q": 0.0,
+    "tolerance_radius": 15.0,
+    "sample_count": 560
   }
 ]

@@ -405,3 +405,68 @@ When integrated with the cloud layer, the ESP32 publishes telemetry and responds
 | `voltwise/<uid>/relay/state` | ESP32 $\rightarrow$ Cloud | `{"sockets":[true,false,true,false,true,true],"reason":"remote"}` | Real-time state synchronization |
 | `voltwise/<uid>/relay/set` | Cloud $\rightarrow$ ESP32 | `{"socket":1,"on":false}` or `{"all":false}` | Target socket control |
 | `voltwise/<uid>/status` | Broker LWT | `"online"` / `"offline"` | Keep-alive monitoring |
+
+---
+
+## 14. Dual PZEM-004T v3.0 Hardware Upgrade (Low Load + High Load Selective Cutoff)
+
+This upgrade splits monitoring across two dedicated **PZEM-004T v3.0** sensors—one per relay branch—so the ESP32 can enforce selective overload protection on the Low Load line (`GPIO 25`) without shutting down the High Load line (`GPIO 26`).
+
+### 14.1 Pinout & UART Mapping
+
+Using two separate Hardware UARTs avoids reprogramming PZEM Modbus slave addresses and prevents TX bus collisions:
+
+| Sensor | Monitored Branch | ESP32 UART | ESP32 Pin | LLC Channel | PZEM Pin |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **PZEM #1 (Low Load)** | Line 1 (`GPIO 25` relay) | `Serial2` | **GPIO 16 (RX2)** | LLC CH1 (5V $\rightarrow$ 3.3V) | PZEM #1 `TX` |
+| **PZEM #1 (Low Load)** | Line 1 (`GPIO 25` relay) | `Serial2` | **GPIO 17 (TX2)** | LLC CH2 (3.3V $\rightarrow$ 5V) | PZEM #1 `RX` |
+| **PZEM #2 (High Load)** | Line 2 (`GPIO 26` relay) | `Serial1` | **GPIO 32 (RX1)** | LLC CH3 (5V $\rightarrow$ 3.3V) | PZEM #2 `TX` |
+| **PZEM #2 (High Load)** | Line 2 (`GPIO 26` relay) | `Serial1` | **GPIO 33 (TX1)** | LLC CH4 (3.3V $\rightarrow$ 5V) | PZEM #2 `RX` |
+
+> **Important ESP32 `Serial1` Note:** Hardware `Serial1`'s default pins (GPIO 9/10) are wired to the ESP32's internal SPI flash and will crash on boot if used. Always initialize `Serial1.begin(9600, SERIAL_8N1, 32, 33)` explicitly on **GPIO 32 / GPIO 33**.
+
+Both PZEM modules share the existing **5V DC bus** (`HLK-PM01 +5V`) and **common GND**, and both LLC rails (`HV = 5V`, `LV = 3.3V`).
+
+### 14.2 AC Mains & CT Clamp Wiring Rules
+
+1. **CT #1 (Low Load):** Clamp SCT-013-000 #1 around **only the Live conductor** feeding the **Low Load sockets** (after the branch split, controlled by `GPIO 25`).
+2. **CT #2 (High Load):** Clamp SCT-013-000 #2 around **only the Live conductor** feeding the **High Load sockets** (after the branch split, controlled by `GPIO 26`).
+3. **Always-Live Voltage Reference (Critical):** Wire **both** PZEM-004T AC voltage terminals (`L` and `N`) to the **always-live mains side BEFORE their respective relay contacts** (same side as the `HLK-PM01` AC input).
+   - Why: If a PZEM's voltage input is wired *after* its relay, tripping that relay cuts AC power to the PZEM module itself, causing it to return `NaN` every 2 seconds instead of cleanly reporting `220 V / 0.00 A / 0.00 W`.
+
+### 14.3 Electrical Safety Note (3,000 W Cutoff vs. Relay & Wire Rating)
+
+- At **220 V AC**, **3,000 W** draws **$\approx 13.6\text{ A}$** on resistive loads and **$\approx 16 - 17\text{ A}$** on inductive/motor loads ($\text{PF} \approx 0.8$).
+- **If keeping the default `3000 W` cutoff on the Low Load line (`GPIO 25`):** Use a **30 A relay module** (or $\ge 20\text{ A}$ contactor) and **12 AWG (3.5 mm²)** branch wiring on Line 1—a standard 10 A relay module is only rated up to ~2,200 W resistive (~1,800 W continuous) and will overheat or weld its contacts before reaching 3,000 W.
+- If your Low Load branch uses a **10 A relay module**, lower the safety cutoff threshold in the app (`Settings → Sensor & IoT → Low Load Overload Cutoff`) to **1500 W – 2000 W**.
+
+### 14.4 Telemetry Schema & Selective `low_overpower` Shutdown
+
+- **Aggregate & Per-Line Telemetry (`voltwise/<uid>/telemetry`):**
+  The firmware combines both sensors on-device into the standard top-level fields (`watts = lowWatts + highWatts`, `current = lowCurrent + highCurrent`, `totalKwh = lowTotalKwh + highTotalKwh`, averaged `voltage` and `frequency`, derived overall `powerFactor`) and appends per-line diagnostics:
+  ```json
+  {
+    "voltage": 229.5,
+    "current": 6.50,
+    "watts": 1450.0,
+    "kwh": 0.0008,
+    "totalKwh": 12.345,
+    "frequency": 60.0,
+    "powerFactor": 0.97,
+    "lowWatts": 250.0,
+    "lowCurrent": 1.15,
+    "lowVoltage": 229.4,
+    "lowTotalKwh": 3.200,
+    "lowPowerFactor": 0.95,
+    "lowValid": true,
+    "highWatts": 1200.0,
+    "highCurrent": 5.35,
+    "highVoltage": 229.6,
+    "highTotalKwh": 9.145,
+    "highPowerFactor": 0.98,
+    "highValid": true,
+    "ms": 456789
+  }
+  ```
+- **Selective Overload Shutdown (`voltwise/<uid>/relay/state`):**
+  When `safetyCutoffEnabled` is active and **PZEM #1 (`lowWatts`)** measures $\ge 3000\text{ W}$ (`maxAllowedPowerWatts`) for **2 consecutive reads** (~2–4 s inrush tolerance), the ESP32 latches `lowOverpowerLatched: true` and turns **ONLY `GPIO 25` (`lowOn: false`) OFF** with `"reason": "low_overpower"`. **`GPIO 26` (`highOn: true`) remains energized.** Turning the Low Load line (or Master) back ON remotely clears the latch once excess load is unplugged.

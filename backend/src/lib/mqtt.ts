@@ -21,22 +21,37 @@ import {
 
 export interface RelayState {
   on: boolean;
-  reason: string; // "boot" | "remote" | "overpower" | "countdown"
+  reason: string; // "boot" | "remote" | "overpower" | "low_overpower" | "countdown"
   highOn?: boolean;
   lowOn?: boolean;
   staggering?: boolean;
   staggerSeconds?: number;
+  lowOverpowerLatched?: boolean;
   updatedAt: string;
 }
 
-// Numeric fields of a telemetry message. Keys mirror EnergyReading columns.
+// Numeric fields of a telemetry message. Keys mirror EnergyReading columns,
+// plus optional per-line dual-PZEM breakdowns (Low Load + High Load).
 export interface TelemetryPayload {
   voltage?: number;
   current?: number;
   watts: number;
   kwh: number;
+  totalKwh?: number;
   frequency?: number;
   powerFactor?: number;
+  lowWatts?: number;
+  lowCurrent?: number;
+  lowVoltage?: number;
+  lowTotalKwh?: number;
+  lowPowerFactor?: number;
+  lowValid?: boolean;
+  highWatts?: number;
+  highCurrent?: number;
+  highVoltage?: number;
+  highTotalKwh?: number;
+  highPowerFactor?: number;
+  highValid?: boolean;
 }
 
 // Active data collection session for isolated appliance profiling
@@ -110,6 +125,44 @@ let lastInsertAtMs = 0;
 
 // Track active appliance transitions to avoid spamming notification modals
 let lastActiveAppliance: string | null = null;
+// Throttle periodic DB cleanup when load sits at 0 W / no AC (ms)
+let lastIdleDbSyncMs = 0;
+
+// Clears any stale ACTIVE devices in PostgreSQL when live telemetry shows < 5 W
+// (falling back to UNPOWERED when no AC voltage / valid PZEM channel is present).
+const syncIdleDevicesOnZeroLoad = async (
+  currentUserId: number,
+  telemetry: TelemetryPayload,
+  nowMs: number
+): Promise<void> => {
+  const hasAcInput =
+    telemetry.lowValid !== undefined || telemetry.highValid !== undefined
+      ? telemetry.lowValid === true || telemetry.highValid === true
+      : (telemetry.voltage ?? 0) >= 50;
+  const targetStatus = hasAcInput ? DeviceStatus.IDLE : DeviceStatus.UNPOWERED;
+
+  if (lastActiveAppliance !== null || nowMs - lastIdleDbSyncMs >= 10_000) {
+    lastIdleDbSyncMs = nowMs;
+    if (typeof prisma.device?.updateMany === "function") {
+      try {
+        await prisma.device.updateMany({
+          where: { userId: currentUserId, status: DeviceStatus.ACTIVE },
+          data: { status: targetStatus },
+        });
+      } catch {}
+    }
+
+    if (lastActiveAppliance !== null) {
+      lastActiveAppliance = null;
+      publishEvent({
+        type: "appliance_off",
+        dominantAppliance: null,
+        deltaWatts: telemetry.watts,
+        at: new Date(nowMs).toISOString(),
+      });
+    }
+  }
+};
 
 // Step-change detector for "a new appliance just switched on" suggestions.
 // Thresholds are tunable via env; created lazily so tests (and a process that
@@ -204,8 +257,10 @@ export const handleMessage = async (
         lowOn?: unknown;
         staggering?: unknown;
         staggerSeconds?: unknown;
+        lowOverpowerLatched?: unknown;
       };
       if (typeof parsed.on !== "boolean") return;
+      const prevRelay = state.relay;
       state.relay = {
         on: parsed.on,
         reason: typeof parsed.reason === "string" ? parsed.reason : "unknown",
@@ -213,8 +268,24 @@ export const handleMessage = async (
         lowOn: typeof parsed.lowOn === "boolean" ? parsed.lowOn : parsed.on,
         staggering: typeof parsed.staggering === "boolean" ? parsed.staggering : false,
         staggerSeconds: typeof parsed.staggerSeconds === "number" ? parsed.staggerSeconds : 3,
+        lowOverpowerLatched:
+          typeof parsed.lowOverpowerLatched === "boolean"
+            ? parsed.lowOverpowerLatched
+            : undefined,
         updatedAt: new Date().toISOString(),
       };
+
+      const isNewLowOverpowerTrip =
+        state.relay.reason === "low_overpower" &&
+        state.relay.lowOn === false &&
+        !(prevRelay?.reason === "low_overpower" && prevRelay?.lowOn === false);
+
+      if (isNewLowOverpowerTrip) {
+        void notifyLowOverpower(
+          state.safety?.thresholdWatts ?? 3000,
+          state.lastTelemetry?.lowWatts
+        );
+      }
       return;
     }
 
@@ -257,10 +328,23 @@ export const handleMessage = async (
       const telemetry: TelemetryPayload = {
         watts,
         kwh,
+        totalKwh: asFiniteNumber(parsed.totalKwh),
         voltage: asFiniteNumber(parsed.voltage),
         current: asFiniteNumber(parsed.current),
         frequency: asFiniteNumber(parsed.frequency),
         powerFactor: asFiniteNumber(parsed.powerFactor),
+        lowWatts: asFiniteNumber(parsed.lowWatts),
+        lowCurrent: asFiniteNumber(parsed.lowCurrent),
+        lowVoltage: asFiniteNumber(parsed.lowVoltage),
+        lowTotalKwh: asFiniteNumber(parsed.lowTotalKwh),
+        lowPowerFactor: asFiniteNumber(parsed.lowPowerFactor),
+        lowValid: typeof parsed.lowValid === "boolean" ? parsed.lowValid : undefined,
+        highWatts: asFiniteNumber(parsed.highWatts),
+        highCurrent: asFiniteNumber(parsed.highCurrent),
+        highVoltage: asFiniteNumber(parsed.highVoltage),
+        highTotalKwh: asFiniteNumber(parsed.highTotalKwh),
+        highPowerFactor: asFiniteNumber(parsed.highPowerFactor),
+        highValid: typeof parsed.highValid === "boolean" ? parsed.highValid : undefined,
       };
 
       const now = new Date();
@@ -340,22 +424,6 @@ export const handleMessage = async (
                   });
                 }
               }
-            } else if (watts < 5.0) {
-              if (lastActiveAppliance !== null) {
-                lastActiveAppliance = null;
-                try {
-                  await prisma.device.updateMany({
-                    where: { userId: currentUserId, status: DeviceStatus.ACTIVE },
-                    data: { status: DeviceStatus.IDLE },
-                  });
-                } catch {}
-                publishEvent({
-                  type: "appliance_off",
-                  dominantAppliance: null,
-                  deltaWatts: watts,
-                  at: now.toISOString(),
-                });
-              }
             }
           }
 
@@ -385,27 +453,14 @@ export const handleMessage = async (
               at: now.toISOString(),
             });
           }
-        } else if (watts < 5.0) {
-          if (lastActiveAppliance !== null) {
-            lastActiveAppliance = null;
-            if (currentUserId !== null) {
-              try {
-                await prisma.device.updateMany({
-                  where: { userId: currentUserId, status: DeviceStatus.ACTIVE },
-                  data: { status: DeviceStatus.IDLE },
-                });
-              } catch {}
-            }
-            publishEvent({
-              type: "appliance_off",
-              dominantAppliance: null,
-              deltaWatts: watts,
-              at: now.toISOString(),
-            });
-          }
         }
       } catch (err) {
         // Fail-safe: sensor data flow must never be blocked by ML hiccups
+      }
+
+      // Whenever total measured power is < 5 W (or no AC is connected), clear any stale ACTIVE devices.
+      if (currentUserId !== null && watts < 5.0) {
+        await syncIdleDevicesOnZeroLoad(currentUserId, telemetry, now.getTime());
       }
 
       if (currentUserId === null) return;
@@ -464,6 +519,30 @@ export const handleMessage = async (
     }
   } catch (error) {
     console.error(`MQTT: failed to handle message on ${incomingTopic}:`, error);
+  }
+};
+
+// Documentation only: Records a critical alert when the Low Load line (Pin 25)
+// selectively trips off due to exceeding the safety cutoff threshold. Best-effort.
+const notifyLowOverpower = async (
+  thresholdWatts: number,
+  lowWatts?: number
+): Promise<void> => {
+  try {
+    const currentUserId = await getEffectiveIngestUserId();
+    if (currentUserId === null) return;
+    await createAlert(currentUserId, {
+      type: "critical",
+      title: "Low Load Line Overload Cutoff",
+      description: `Low Load line (Pin 25) tripped off after reaching the ${thresholdWatts} W limit${
+        lowWatts !== undefined ? ` (${Math.round(lowWatts)} W measured)` : ""
+      } while High Load line remained active.`,
+      recommendation:
+        "Unplug heavy appliances from the Low Load outlets, then turn the Low Load line back on from Power Control.",
+      value: lowWatts ?? thresholdWatts,
+    });
+  } catch (error) {
+    console.error("MQTT: failed to create low-overpower alert:", error);
   }
 };
 

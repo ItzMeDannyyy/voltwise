@@ -23,6 +23,7 @@ const prismaMock = {
   device: {
     findFirst: jest.fn<AnyFn>(),
     create: jest.fn<AnyFn>(),
+    updateMany: jest.fn<AnyFn>(),
   },
 };
 
@@ -531,6 +532,117 @@ describe("iot controller", () => {
 
     const state = mqttLib.getIotState();
     expect(state.countdown).toEqual({ enabled: true, seconds: 300 });
+  });
+
+  it("captures dual-PZEM per-line telemetry while storing aggregate EnergyReading", async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ id: 7 });
+    await mqttLib.resolveIngestUser();
+
+    await mqttLib.handleMessage(
+      TELEMETRY_TOPIC,
+      Buffer.from(
+        JSON.stringify({
+          voltage: 229.5,
+          current: 6.5,
+          watts: 1450.0,
+          kwh: 0.0008,
+          totalKwh: 12.345,
+          frequency: 60.0,
+          powerFactor: 0.97,
+          lowWatts: 250.0,
+          lowCurrent: 1.15,
+          lowVoltage: 229.4,
+          lowTotalKwh: 3.2,
+          lowPowerFactor: 0.95,
+          lowValid: true,
+          highWatts: 1200.0,
+          highCurrent: 5.35,
+          highVoltage: 229.6,
+          highTotalKwh: 9.145,
+          highPowerFactor: 0.98,
+          highValid: true,
+          ms: 456789,
+        })
+      )
+    );
+
+    expect(prismaMock.energyReading.create).toHaveBeenCalledTimes(1);
+    const createArg = prismaMock.energyReading.create.mock.calls[0][0] as {
+      data: Record<string, unknown>;
+    };
+    expect(createArg.data).toMatchObject({
+      watts: 1450.0,
+      voltage: 229.5,
+      current: 6.5,
+    });
+
+    const status = iotService.getStatus();
+    expect(status.lastTelemetry).toMatchObject({
+      watts: 1450.0,
+      totalKwh: 12.345,
+      lowWatts: 250.0,
+      lowCurrent: 1.15,
+      lowValid: true,
+      highWatts: 1200.0,
+      highCurrent: 5.35,
+      highValid: true,
+    });
+  });
+
+  it("tracks selective low_overpower relay state without failing when alert model is unmocked", async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ id: 7 });
+    await mqttLib.resolveIngestUser();
+
+    await expect(
+      mqttLib.handleMessage(
+        RELAY_STATE_TOPIC,
+        Buffer.from(
+          JSON.stringify({
+            on: true,
+            highOn: true,
+            lowOn: false,
+            staggering: false,
+            staggerSeconds: 3,
+            lowOverpowerLatched: true,
+            reason: "low_overpower",
+          })
+        )
+      )
+    ).resolves.toBeUndefined();
+
+    const state = mqttLib.getIotState();
+    expect(state.relay).toMatchObject({
+      on: true,
+      highOn: true,
+      lowOn: false,
+      lowOverpowerLatched: true,
+      reason: "low_overpower",
+    });
+  });
+
+  it("clears stale ACTIVE devices to UNPOWERED when telemetry reports 0W and no AC input", async () => {
+    prismaMock.user.findUnique.mockResolvedValue({ id: 7 });
+    prismaMock.device.updateMany.mockResolvedValue({ count: 1 });
+    await mqttLib.resolveIngestUser();
+
+    await mqttLib.handleMessage(
+      TELEMETRY_TOPIC,
+      Buffer.from(
+        JSON.stringify({
+          voltage: 0,
+          current: 0,
+          watts: 0,
+          kwh: 0,
+          lowValid: false,
+          highValid: false,
+        })
+      )
+    );
+
+    expect(prismaMock.device.updateMany).toHaveBeenCalledWith({
+      where: { userId: 7, status: "ACTIVE" },
+      data: { status: "UNPOWERED" },
+    });
   });
 });
 

@@ -143,7 +143,7 @@ export default function DevicesScreen() {
   const [enterOpacity] = useState(() => new Animated.Value(0));
   const [enterTranslate] = useState(() => new Animated.Value(8));
 
-  const { relayState, connected, configured, deviceOnline, telemetryAt } = useMqtt();
+  const { telemetry, relayState, connected, configured, deviceOnline, telemetryAt } = useMqtt();
   const { highOn, lowOn } = usePowerControl();
 
   useEffect(() => {
@@ -164,14 +164,23 @@ export default function DevicesScreen() {
     return () => clearInterval(tick);
   }, [enterOpacity, enterTranslate]);
 
-  const powerAvailable =
+  const hasLiveLink =
     linkHealth({
       configured,
       appConnected: connected,
       deviceOnline,
       telemetryAt,
       now,
-    }) === "live" && relayState?.on === true;
+    }) === "live";
+
+  const hasAcInput =
+    telemetry !== null &&
+    (telemetry.lowValid !== undefined || telemetry.highValid !== undefined
+      ? telemetry.lowValid === true || telemetry.highValid === true
+      : (telemetry.voltage ?? 0) >= 50);
+
+  const powerAvailable = hasLiveLink && relayState?.on === true && hasAcInput;
+  const noActiveLoad = hasLiveLink && telemetry !== null && telemetry.watts < 5;
 
   const masterPowerOff = demoData ? false : !powerAvailable;
   const listDevices = demoData ? demoDevices : devices;
@@ -268,7 +277,9 @@ export default function DevicesScreen() {
       }
       return device.status;
     }
-    return masterPowerOff ? "UNPOWERED" : device.status;
+    if (masterPowerOff) return "UNPOWERED";
+    if (noActiveLoad && device.status === "ACTIVE") return "IDLE";
+    return device.status;
   }
 
   function effectiveWatts(device: Device): number {
@@ -278,7 +289,8 @@ export default function DevicesScreen() {
       }
       return device.watts;
     }
-    return masterPowerOff ? 0 : device.watts;
+    if (masterPowerOff || noActiveLoad) return 0;
+    return device.status === "ACTIVE" ? device.watts : 0;
   }
 
   const activeCount = listDevices.filter((d) => effectiveStatus(d) === "ACTIVE").length;

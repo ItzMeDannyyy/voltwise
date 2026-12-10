@@ -249,11 +249,23 @@ const APPLIANCE_PROFILES: ApplianceSearchProfile[] = [
       "boiler", "water boiler", "hot water", "water heater", "water dispenser",
       "hotpot", "hot pot", "tea maker", "tea", "coffee maker", "coffee", "espresso", "percolator",
       "thermos", "electric thermos", "airpot", "air pot", "pot",
-      "heater", "heating", "induction", "rice cooker", "multicooker",
+      "heater", "heating", "induction",
     ],
     categoryKeywords: ["kettle", "heating", "water heater", "beverage", "kitchen"],
-    excludeKeywords: ["fridge", "refrigerator", "ref", "freezer", "microwave", "oven", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop"],
+    excludeKeywords: ["fridge", "refrigerator", "ref", "freezer", "microwave", "oven", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop", "rice cooker"],
     typicalWatts: 1850,
+  },
+  {
+    canonical: "Rice Cooker",
+    dominantKeywords: ["rice cooker", "ricecooker", "cooking"],
+    nameKeywords: [
+      "rice cooker", "ricecooker", "multicooker", "multi cooker",
+      "slow cooker", "pressure cooker", "steamer",
+      "hanabishi", "kyowa", "imarflex",
+    ],
+    categoryKeywords: ["cooking", "rice cooker", "kitchen"],
+    excludeKeywords: ["kettle", "water kettle", "electric kettle", "fridge", "refrigerator", "aircon", "air conditioner", "light", "bulb", "lamp", "phone", "laptop", "fan", "tv", "television"],
+    typicalWatts: 540,
   },
   {
     canonical: "Electric Fan",
@@ -566,8 +578,8 @@ export const matchOrTagDevice = async (
   watts: number,
   forceAlert: boolean = false
 ): Promise<ApplianceMatchResult | null> => {
-  // 1. If load is negligible (standby / idle / < 5W), keep as whole-home baseline
-  if (watts < 5.0 && !prediction.is_anomaly) {
+  // 1. If load is negligible (standby / idle / < 5W), never activate or tag a device
+  if (watts < 5.0) {
     return null;
   }
 

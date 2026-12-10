@@ -397,8 +397,13 @@ export interface ApiAlert {
 /** Last-known relay state (from the firmware's retained relay/state topic). */
 export interface RelayState {
   on: boolean;
-  /** "boot" | "remote" | "overpower" | "countdown" */
+  /** "boot" | "remote" | "overpower" | "low_overpower" | "countdown" */
   reason: string;
+  highOn?: boolean;
+  lowOn?: boolean;
+  staggering?: boolean;
+  staggerSeconds?: number;
+  lowOverpowerLatched?: boolean;
   updatedAt: string;
 }
 
@@ -446,8 +451,21 @@ export interface IotStatus {
     current?: number;
     watts: number;
     kwh: number;
+    totalKwh?: number;
     frequency?: number;
     powerFactor?: number;
+    lowWatts?: number;
+    lowCurrent?: number;
+    lowVoltage?: number;
+    lowTotalKwh?: number;
+    lowPowerFactor?: number;
+    lowValid?: boolean;
+    highWatts?: number;
+    highCurrent?: number;
+    highVoltage?: number;
+    highTotalKwh?: number;
+    highPowerFactor?: number;
+    highValid?: boolean;
   } | null;
   lastTelemetryAt: string | null;
   activeCollection?: CollectionSession | null;

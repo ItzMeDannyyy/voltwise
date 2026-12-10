@@ -36,6 +36,10 @@ def normalize_appliance_name(raw_name: str) -> str:
         return "Air Conditioner"
     elif "refrigerator" in n or "fridge" in n:
         return "Refrigerator"
+    elif any(k in n for k in ("rice cooker", "ricecooker", "multicooker")):
+        return "Rice Cooker"
+    elif any(k in n for k in ("fan", "blower", "bentilador")):
+        return "Electric Fan"
     elif "kettle" in n:
         return "Electric Kettle"
     return raw_name.title()

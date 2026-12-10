@@ -50,12 +50,24 @@ export interface MqttTelemetry {
   totalKwh?: number;
   frequency?: number;
   powerFactor?: number;
+  lowWatts?: number;
+  lowCurrent?: number;
+  lowVoltage?: number;
+  lowTotalKwh?: number;
+  lowPowerFactor?: number;
+  lowValid?: boolean;
+  highWatts?: number;
+  highCurrent?: number;
+  highVoltage?: number;
+  highTotalKwh?: number;
+  highPowerFactor?: number;
+  highValid?: boolean;
 }
 
 /** Retained relay state published by the firmware after every change. */
 export interface MqttRelayState {
   on: boolean;
-  /** "boot" | "remote" | "overpower" | "countdown" */
+  /** "boot" | "remote" | "overpower" | "low_overpower" | "countdown" */
   reason: string;
   highOn?: boolean;
   lowOn?: boolean;
@@ -63,6 +75,8 @@ export interface MqttRelayState {
   staggering?: boolean;
   /** Duration of the stagger delay in seconds (default 3) */
   staggerSeconds?: number;
+  /** True when Low Load line (Pin 25) tripped due to reaching the safety watt limit */
+  lowOverpowerLatched?: boolean;
 }
 
 /** Retained safety configuration published by the firmware. */
@@ -296,6 +310,10 @@ export function MqttProvider({ children }: { children: ReactNode }) {
             lowOn: typeof parsed.lowOn === "boolean" ? parsed.lowOn : parsed.on,
             staggering: typeof parsed.staggering === "boolean" ? parsed.staggering : false,
             staggerSeconds: typeof parsed.staggerSeconds === "number" ? parsed.staggerSeconds : 3,
+            lowOverpowerLatched:
+              typeof parsed.lowOverpowerLatched === "boolean"
+                ? parsed.lowOverpowerLatched
+                : undefined,
           });
           return;
         }
@@ -368,6 +386,18 @@ export function MqttProvider({ children }: { children: ReactNode }) {
             current: asFiniteNumber(parsed.current),
             frequency: asFiniteNumber(parsed.frequency),
             powerFactor: asFiniteNumber(parsed.powerFactor),
+            lowWatts: asFiniteNumber(parsed.lowWatts),
+            lowCurrent: asFiniteNumber(parsed.lowCurrent),
+            lowVoltage: asFiniteNumber(parsed.lowVoltage),
+            lowTotalKwh: asFiniteNumber(parsed.lowTotalKwh),
+            lowPowerFactor: asFiniteNumber(parsed.lowPowerFactor),
+            lowValid: typeof parsed.lowValid === "boolean" ? parsed.lowValid : undefined,
+            highWatts: asFiniteNumber(parsed.highWatts),
+            highCurrent: asFiniteNumber(parsed.highCurrent),
+            highVoltage: asFiniteNumber(parsed.highVoltage),
+            highTotalKwh: asFiniteNumber(parsed.highTotalKwh),
+            highPowerFactor: asFiniteNumber(parsed.highPowerFactor),
+            highValid: typeof parsed.highValid === "boolean" ? parsed.highValid : undefined,
           });
           const now = Date.now();
           setTelemetryAt(now);

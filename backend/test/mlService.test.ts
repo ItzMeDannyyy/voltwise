@@ -94,6 +94,10 @@ describe("matchesAppliance fuzzy matching", () => {
     expect(mlService.matchesAppliance("Electric Kettle", "Kitchen Ref", "Kitchen")).toBe(false);
     expect(mlService.matchesAppliance("Electric Fan", "Stand Fan", null)).toBe(true);
     expect(mlService.matchesAppliance("Television", "Living Room Smart TV", null)).toBe(true);
+    expect(mlService.matchesAppliance("Rice Cooker", "Kitchen Rice Cooker", "Kitchen")).toBe(true);
+    expect(mlService.matchesAppliance("Rice Cooker", "Electric Kettle", "Kitchen")).toBe(false);
+    expect(mlService.matchesAppliance("Electric Kettle", "Rice Cooker", "Kitchen")).toBe(false);
+    expect(mlService.resolveCleanApplianceLabel("Rice Cooker")).toBe("Rice Cooker");
   });
 });
 
@@ -271,6 +275,27 @@ describe("matchOrTagDevice", () => {
     });
     expect(prismaMock.device.create).not.toHaveBeenCalled();
     expect(prismaMock.alert.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns null for negligible standby power (< 5W) even if anomaly flag is true", async () => {
+    const res = await mlService.matchOrTagDevice(
+      1,
+      {
+        cluster: 1,
+        interpretation: "Zero AC Baseline Anomaly",
+        dominant_appliance: "Laptop",
+        nearest_distance: 3.5,
+        distance_threshold: 1.5,
+        is_anomaly: true,
+        alert_level: "warning",
+        message: "Anomaly",
+      },
+      0.0
+    );
+
+    expect(res).toBeNull();
+    expect(prismaMock.device.findMany).not.toHaveBeenCalled();
+    expect(prismaMock.alert.create).not.toHaveBeenCalled();
   });
 
   it("never creates a device instance when no user device matches", async () => {

@@ -10,6 +10,7 @@ import {
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { AlertTriangle } from "lucide-react-native";
 import { useTheme } from "../context/ThemeContext";
 import { useMqtt } from "../context/MqttContext";
 import { usePowerControl } from "../context/PowerControlContext";
@@ -112,7 +113,7 @@ function PowerSwitch({
 export default function PowerControlModal({ visible, onClose }: PowerControlModalProps) {
   const { colors, fontScale } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { telemetry } = useMqtt();
+  const { telemetry, relayState } = useMqtt();
   const {
     masterOn,
     highOn,
@@ -160,6 +161,22 @@ export default function PowerControlModal({ visible, onClose }: PowerControlModa
   // Dynamic simulated telemetry ONLY when Demo Mode is active
   const isSimulated = isDemoMode;
   const simulatedWatts = (highOn ? 1345 : 0) + (lowOn ? 383 : 0);
+  const lowOverpowerTripped =
+    !isDemoMode &&
+    !lowOn &&
+    (relayState?.lowOverpowerLatched === true || relayState?.reason === "low_overpower");
+
+  const highLineRatingText = isSimulated
+    ? `Simulated · ${highOn ? 1345 : 0} W`
+    : !isOffline && telemetry?.highWatts !== undefined
+      ? `PZEM #2 · ${Math.round(telemetry.highWatts)} W (${(telemetry.highCurrent ?? 0).toFixed(2)} A)`
+      : "Outlet 1 · Heavy Duty (Up to 30A)";
+
+  const lowLineRatingText = isSimulated
+    ? `Simulated · ${lowOn ? 383 : 0} W`
+    : !isOffline && telemetry?.lowWatts !== undefined
+      ? `PZEM #1 · ${Math.round(telemetry.lowWatts)} W (${(telemetry.lowCurrent ?? 0).toFixed(2)} A)`
+      : "Outlet 2 · Standard Duty (Up to 10A)";
 
   const currentWatts = isSimulated
     ? `${simulatedWatts} W`
@@ -493,7 +510,7 @@ export default function PowerControlModal({ visible, onClose }: PowerControlModa
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.lineRating}>Outlet 1 • Heavy Duty (Up to 30A)</Text>
+                  <Text style={styles.lineRating}>{highLineRatingText}</Text>
                 </View>
 
                 {/* Power Switch on the Right Side */}
@@ -518,6 +535,17 @@ export default function PowerControlModal({ visible, onClose }: PowerControlModa
                   styles={styles}
                 />
               </View>
+
+              {/* Overload cutoff notice when Low Load tripped */}
+              {lowOverpowerTripped && (
+                <View style={styles.tripNoticeRow}>
+                  <AlertTriangle size={14} color={colors.red} />
+                  <Text style={styles.tripNoticeText}>
+                    Low Load tripped off on overload. Unplug heavy appliances before turning this
+                    line back on.
+                  </Text>
+                </View>
+              )}
 
               {/* Connected Appliances Chips */}
               <View style={styles.chipsRow}>
@@ -624,11 +652,17 @@ export default function PowerControlModal({ visible, onClose }: PowerControlModa
                           },
                         ]}
                       >
-                        {!canControl ? "OFFLINE" : lowOn ? "ACTIVE" : "OFF"}
+                        {!canControl
+                          ? "OFFLINE"
+                          : lowOn
+                            ? "ACTIVE"
+                            : lowOverpowerTripped
+                              ? "OVERLOAD TRIP"
+                              : "OFF"}
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.lineRating}>Outlet 2 • Standard Duty (Up to 10A)</Text>
+                  <Text style={styles.lineRating}>{lowLineRatingText}</Text>
                 </View>
 
                 {/* Power Switch on the Right Side */}
@@ -650,6 +684,17 @@ export default function PowerControlModal({ visible, onClose }: PowerControlModa
                   styles={styles}
                 />
               </View>
+
+              {/* Overload cutoff notice when Low Load tripped */}
+              {lowOverpowerTripped && (
+                <View style={styles.tripNoticeRow}>
+                  <AlertTriangle size={14} color={colors.red} />
+                  <Text style={styles.tripNoticeText}>
+                    Low Load tripped off on overload. Unplug heavy appliances before turning this
+                    line back on.
+                  </Text>
+                </View>
+              )}
 
               {/* Connected Appliances Chips */}
               <View style={styles.chipsRow}>
@@ -877,6 +922,25 @@ function createStyles(colors: ThemeColors, fontScale: number) {
     errorText: {
       fontSize: 12 * fontScale,
       color: colors.red,
+      flex: 1,
+    },
+    tripNoticeRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 6,
+      backgroundColor: colors.red + "14",
+      borderColor: colors.red + "40",
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      marginTop: 10,
+    },
+    tripNoticeText: {
+      fontSize: 11 * fontScale,
+      lineHeight: 15 * fontScale,
+      color: colors.red,
+      fontWeight: "600",
       flex: 1,
     },
     masterCard: {

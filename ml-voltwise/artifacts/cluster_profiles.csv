@@ -1,4 +1,8 @@
 cluster,voltage_mean,current_mean,current_max,power_mean,power_max,power_min,power_std,energy_delta_wh,frequency_mean,power_factor_mean,anomaly_distance,count,dominant_appliance,interpretation
-0,238.12,0.12,0.14,22.03,26.33,20.85,1.5,0.12,59.88,0.74,1.73,1026,Refrigerator / Small Electronics / Laptop / Light Bulb,Computing / Laptop Load (Refrigerator / Small Electronics / Laptop / Light Bulb)
-1,231.09,7.32,9.02,1676.16,2018.42,1443.24,216.13,13.62,60.0,0.99,7.47,13,Electric Kettle,High Resistive / Heating Load (Electric Kettle)
-2,237.65,3.01,3.11,613.29,632.76,594.21,17.18,5.07,59.95,0.86,1.21,107,Air Conditioner,High Continuous Load (Air Conditioner)
+0,239.58,0.14,0.14,19.3,19.72,18.83,0.28,0.04,59.81,0.57,0.9,451,Small Electronics / Laptop / Light Bulb,Low-Power Lighting / Electronics (Small Electronics / Laptop / Light Bulb)
+1,235.69,0.13,0.19,31.72,44.6,28.83,4.19,0.16,60.03,0.98,0.87,236,Refrigerator / Electric Fan,Ventilation / Fan Load (Refrigerator / Electric Fan)
+2,235.98,3.07,3.12,652.88,664.48,634.95,11.87,3.54,59.94,0.9,2.13,153,Air Conditioner / Rice Cooker,Resistive Cooking Load (Air Conditioner / Rice Cooker)
+3,234.67,0.15,0.18,34.38,41.27,31.04,3.76,0.23,59.82,0.98,0.7,267,Refrigerator / Electric Fan,Ventilation / Fan Load (Refrigerator / Electric Fan)
+4,234.59,4.53,10.45,1018.75,2220.12,0.9,861.61,5.25,60.02,0.92,5.38,4,Electric Kettle / Air Conditioner,High Resistive / Heating Load (Electric Kettle / Air Conditioner)
+5,241.66,0.09,0.1,11.81,14.65,11.13,1.24,0.04,60.0,0.57,0.87,193,Light Bulb / Laptop / Small Electronics,Low-Power Lighting / Electronics (Light Bulb / Laptop / Small Electronics)
+6,230.05,8.17,8.17,1878.93,1881.58,1875.85,1.86,15.6,59.98,1.0,0.67,10,Electric Kettle,High Resistive / Heating Load (Electric Kettle)

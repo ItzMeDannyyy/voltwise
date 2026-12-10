@@ -44,7 +44,6 @@ import {
 } from "../../lib/range-prefs";
 import { RELAY_REASON_LABELS, TELEMETRY_FRESH_MS } from "../../lib/iot-prefs";
 import AppHeader from "../../components/AppHeader";
-import PowerPlaneClusterMap from "../../components/PowerPlaneClusterMap";
 import { PullToRefresh } from "../../components/pull-to-refresh";
 import { usePullToRefresh } from "../../hooks/usePullToRefresh";
 import { useTheme } from "../../context/ThemeContext";
@@ -134,12 +133,7 @@ export default function DashboardScreen() {
   const [iotOnline, setIotOnline]       = useState<boolean | null>(null);
 
   // Real-time IoT feed (direct MQTT subscription to the broker).
-  const { telemetry, telemetryAt, relayState, lastEvent } = useMqtt();
-
-  const powerPlaneEvent =
-    lastEvent?.type === "power_plane_event" ? lastEvent.event : null;
-  const powerPlaneCandidates =
-    lastEvent?.type === "power_plane_event" ? lastEvent.candidates : undefined;
+  const { telemetry, telemetryAt, relayState } = useMqtt();
   const {
     masterOn,
     highOn,
@@ -410,9 +404,15 @@ export default function DashboardScreen() {
   // Master relay display state driven by unified PowerControlContext
   const relayOn = masterOn;
   const relayPending = powerPending || isStaggering;
-  const relayReasonLabel = relayOn
-    ? "Power is connected to your appliances"
-    : RELAY_REASON_LABELS[relayState?.reason ?? ""] ?? "All circuits powered off";
+  const lowOverpowerTripped =
+    !demoData &&
+    !lowOn &&
+    (relayState?.lowOverpowerLatched === true || relayState?.reason === "low_overpower");
+  const relayReasonLabel = lowOverpowerTripped
+    ? "Low load cutoff tripped — High load still active"
+    : relayOn
+      ? "Power is connected to your appliances"
+      : RELAY_REASON_LABELS[relayState?.reason ?? ""] ?? "All circuits powered off";
 
   // Button is ONLY clickable if in Demo Mode OR if IoT is reachable:
   // "buttons should not be clicked if it is offline, and no offline manuever, what I said there is a show sample data in the lab if I turn that on I can demo the feature, if not then it stays offline and not clickable since it is offline"
@@ -468,6 +468,35 @@ export default function DashboardScreen() {
   const topConsumers   = view?.topConsumers   ?? [];
   const totalToday     = view?.totalTodayKwh  ?? 0;
 
+  const isLiveMqtt = liveSource === "mqtt" && telemetry !== null;
+  const hasAcInput =
+    isLiveMqtt &&
+    (telemetry.lowValid !== undefined || telemetry.highValid !== undefined
+      ? telemetry.lowValid === true || telemetry.highValid === true
+      : (telemetry.voltage ?? 0) >= 50);
+  const circuitPowered = isLiveMqtt && relayOn && hasAcInput;
+  const noActiveLoad = isLiveMqtt && telemetry.watts < 5;
+
+  const effectiveDevices = useMemo(() => {
+    if (demoData) return devices;
+    if (!circuitPowered) {
+      return devices.map((d) => ({
+        ...d,
+        status: "UNPOWERED" as const,
+        active: false,
+        watts: 0,
+      }));
+    }
+    if (noActiveLoad) {
+      return devices.map((d) =>
+        d.status === "ACTIVE" || d.active
+          ? { ...d, status: "IDLE" as const, active: false, watts: 0 }
+          : d
+      );
+    }
+    return devices;
+  }, [demoData, devices, circuitPowered, noActiveLoad]);
+
   // Sort appliances from newest to oldest activity, then display the top 3.
   const sortedDevices = useMemo(() => {
     const parseTime = (iso?: string | null) => {
@@ -480,7 +509,7 @@ export default function DashboardScreen() {
       return Number.isFinite(num) ? num : 0;
     };
 
-    return [...devices].sort((a, b) => {
+    return [...effectiveDevices].sort((a, b) => {
       // 1. Currently active appliances (drawing power right now) come first
       if (a.active !== b.active) return a.active ? -1 : 1;
       // 2. Most recent activity timestamp (newest to oldest)
@@ -491,7 +520,7 @@ export default function DashboardScreen() {
       // 4. Most recently created/registered ID
       return parseIdNum(b.id) - parseIdNum(a.id);
     });
-  }, [devices]);
+  }, [effectiveDevices]);
 
   const recentDevices = useMemo(() => sortedDevices.slice(0, 3), [sortedDevices]);
 
@@ -721,7 +750,14 @@ export default function DashboardScreen() {
                   ]}
                 />
                 <Text style={styles.lineBadgeText}>
-                  High: {isStaggering ? `WAIT (${staggerSeconds || 3}s)` : highOn ? "ON" : "OFF"}
+                  High:{" "}
+                  {isStaggering
+                    ? `WAIT (${staggerSeconds || 3}s)`
+                    : highOn
+                      ? !demoData && iotReachable && telemetry?.highWatts !== undefined
+                        ? `ON · ${Math.round(telemetry.highWatts)} W`
+                        : "ON"
+                      : "OFF"}
                 </Text>
               </View>
               <View style={styles.lineBadgeItem}>
@@ -732,7 +768,14 @@ export default function DashboardScreen() {
                   ]}
                 />
                 <Text style={styles.lineBadgeText}>
-                  Low: {lowOn ? "ON" : "OFF"}
+                  Low:{" "}
+                  {lowOverpowerTripped
+                    ? "TRIPPED"
+                    : lowOn
+                      ? !demoData && iotReachable && telemetry?.lowWatts !== undefined
+                        ? `ON · ${Math.round(telemetry.lowWatts)} W`
+                        : "ON"
+                      : "OFF"}
                 </Text>
               </View>
             </View>
@@ -771,9 +814,10 @@ export default function DashboardScreen() {
           <View style={styles.sectionHeader}>
             <View style={styles.sectionTitleGroup}>
               <Text style={styles.sectionTitle}>Appliances</Text>
-              {devices.length > 0 && (
+              {effectiveDevices.length > 0 && (
                 <Text style={styles.sectionMeta}>
-                  {devices.filter((d) => d.active).length} active · {devices.length} total
+                  {effectiveDevices.filter((d) => d.active).length} active ·{" "}
+                  {effectiveDevices.length} total
                 </Text>
               )}
             </View>
@@ -1022,14 +1066,6 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             </View>
           )}
-        </View>
-
-        {/* NILM Power-Plane Event Disaggregation (image.png) */}
-        <View style={styles.section}>
-          <PowerPlaneClusterMap
-            event={powerPlaneEvent}
-            candidates={powerPlaneCandidates}
-          />
         </View>
 
         {/* Usage History */}

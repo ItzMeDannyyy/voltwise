@@ -52,7 +52,13 @@ export const reconcilePowerState = async (
     // retained "online" does not qualify) AND its relay is closed. A dead link
     // or an unpaired install therefore reads as no power, not as "unknown".
     const status = getIotStatus();
-    const powerAvailable = status.online && status.relay?.on === true;
+    const lastTelemetry = status.lastTelemetry;
+    const hasAcInput =
+      lastTelemetry !== null &&
+      (lastTelemetry.lowValid !== undefined || lastTelemetry.highValid !== undefined
+        ? lastTelemetry.lowValid === true || lastTelemetry.highValid === true
+        : (lastTelemetry.voltage ?? 0) >= 50);
+    const powerAvailable = status.online && status.relay?.on === true && hasAcInput;
     const deviceList = await devicesService.reconcilePowerState(
       userId,
       powerAvailable
