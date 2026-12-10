@@ -49,6 +49,7 @@ DEFAULT_RF_MODEL_PATH = BASE_DIR / "artifacts" / "random_forest_anomaly.joblib"
 DEFAULT_KMEANS_MODEL_PATH = BASE_DIR / "artifacts" / "kmeans_pipeline.joblib"
 DEFAULT_COMPARISON_PATH = BASE_DIR / "artifacts" / "anomaly_model_comparison.json"
 DEFAULT_GRAPH_PATH = BASE_DIR / "artifacts" / "graphs" / "rf_vs_kmeans_comparison.png"
+DEFAULT_RF_METRICS_DIR = BASE_DIR / "artifacts" / "graphs" / "rf_metrics_graph"
 
 RF_FEATURE_COLUMNS: List[str] = [
     "voltage",
@@ -504,31 +505,28 @@ def evaluate_kmeans_on_test(
     return metrics
 
 
-def plot_comparison(
-    comparison: Dict[str, Any],
-    graph_path: Path = DEFAULT_GRAPH_PATH,
-) -> Optional[Path]:
-    """Generates a publication-ready 3-panel comparison chart: RF vs. K-Means."""
+def _import_pyplot():
+    """Lazily imports matplotlib pyplot for headless environments where matplotlib is optional."""
     try:
         import matplotlib
 
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        return plt
     except ImportError:
-        print("[RF] Skipping comparison plot (matplotlib not installed).")
         return None
 
-    graph_path.parent.mkdir(parents=True, exist_ok=True)
 
+def _draw_overall_performance(
+    ax: Any,
+    comparison: Dict[str, Any],
+    fmt: str = "{:.1f}%",
+) -> None:
+    """Draws grouped bar chart for Accuracy, Precision, Recall, F1-Score, and ROC-AUC."""
     rf50 = comparison["models"]["random_forest_050"]
     rf85 = comparison["models"]["random_forest_085"]
     km = comparison["models"]["kmeans_distance"]
 
-    fig, axes = plt.subplots(1, 3, figsize=(17, 5.4), dpi=180)
-    fig.patch.set_facecolor("#FFFFFF")
-
-    # Panel 1: Overall Classification Metrics
-    ax = axes[0]
     metric_names = ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"]
     metric_keys = ["accuracy", "precision", "recall", "f1_score", "roc_auc"]
     x = np.arange(len(metric_names))
@@ -540,7 +538,7 @@ def plot_comparison(
 
     b1 = ax.bar(x - w, v_rf50, width=w, label="Random Forest (p >= 0.50)", color="#1D4ED8")
     b2 = ax.bar(x, v_rf85, width=w, label="Random Forest (p >= 0.85)", color="#059669")
-    b3 = ax.bar(x + w, v_km, width=w, label="K-Means Distance (d > 3.42)", color="#D97706")
+    b3 = ax.bar(x + w, v_km, width=w, label=f"K-Means Distance (d > {km['threshold']:.2f})", color="#D97706")
 
     for bars in (b1, b2, b3):
         for bar in bars:
@@ -548,28 +546,37 @@ def plot_comparison(
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
                 h + 0.25,
-                f"{h:.1f}%",
+                fmt.format(h),
                 ha="center",
                 va="bottom",
-                fontsize=7.0,
+                fontsize=7.2,
                 fontweight="bold",
                 rotation=90,
             )
 
     ax.set_title("Overall Anomaly Detection Performance", fontsize=11, fontweight="bold", pad=10)
     ax.set_xticks(x)
-    ax.set_xticklabels(metric_names, fontsize=9)
-    ax.set_ylim(88, 103.8)
+    ax.set_xticklabels(metric_names, fontsize=9.2)
+    ax.set_ylim(88, 104.2)
     ax.set_ylabel("Score (%) — Zoomed 88–100%", fontsize=9.2)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend(fontsize=7.8, loc="lower right")
+    ax.legend(fontsize=8.0, loc="lower right", frameon=True, framealpha=0.92)
 
-    # Panel 2: Per-Fault Subtype Recall & Normal Specificity
-    ax = axes[1]
+
+def _draw_condition_detection(
+    ax: Any,
+    comparison: Dict[str, Any],
+    fmt: str = "{:.1f}%",
+) -> None:
+    """Draws grouped bar chart for Normal Specificity and per-fault subtype Recall."""
+    rf50 = comparison["models"]["random_forest_050"]
+    rf85 = comparison["models"]["random_forest_085"]
+    km = comparison["models"]["kmeans_distance"]
+
     sub_labels = ["Normal\n(Specificity)", "Overload\n(Recall)", "Voltage Sag\n(Recall)", "Voltage Swell\n(Recall)", "Rogue Load\n(Recall)"]
     sub_keys = ["normal", "overcurrent_overload", "voltage_sag", "voltage_swell", "rogue_load"]
 
-    def get_sub(m, k):
+    def get_sub(m: Dict[str, Any], k: str) -> float:
         d = m["per_subtype"].get(k, {})
         return (d.get("specificity", 0.0) if k == "normal" else d.get("recall", 0.0)) * 100
 
@@ -578,9 +585,10 @@ def plot_comparison(
     s_km = [get_sub(km, k) for k in sub_keys]
 
     x2 = np.arange(len(sub_labels))
+    w = 0.25
     b1 = ax.bar(x2 - w, s_rf50, width=w, label="RF (p >= 0.50)", color="#1D4ED8")
     b2 = ax.bar(x2, s_rf85, width=w, label="RF (p >= 0.85)", color="#059669")
-    b3 = ax.bar(x2 + w, s_km, width=w, label="K-Means Distance", color="#D97706")
+    b3 = ax.bar(x2 + w, s_km, width=w, label=f"K-Means (d > {km['threshold']:.2f})", color="#D97706")
 
     for bars in (b1, b2, b3):
         for bar in bars:
@@ -588,35 +596,55 @@ def plot_comparison(
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
                 h + 0.25,
-                f"{h:.1f}%",
+                fmt.format(h),
                 ha="center",
                 va="bottom",
-                fontsize=7.0,
+                fontsize=7.2,
                 fontweight="bold",
                 rotation=90,
             )
 
     ax.set_title("Detection Rate by Electrical Condition", fontsize=11, fontweight="bold", pad=10)
     ax.set_xticks(x2)
-    ax.set_xticklabels(sub_labels, fontsize=8.3)
-    ax.set_ylim(88, 103.8)
+    ax.set_xticklabels(sub_labels, fontsize=8.5)
+    ax.set_ylim(88, 104.2)
     ax.set_ylabel("Rate (%) — Zoomed 88–100%", fontsize=9.2)
     ax.grid(axis="y", linestyle="--", alpha=0.35)
-    ax.legend(fontsize=7.8, loc="lower right")
+    ax.legend(fontsize=8.0, loc="lower right", frameon=True, framealpha=0.92)
 
-    # Panel 3: Random Forest Feature Importance (8 Telemetry Features)
-    ax = axes[2]
+
+def _draw_feature_importance(ax: Any, comparison: Dict[str, Any]) -> None:
+    """Draws horizontal bar chart of Random Forest feature importances."""
     fi = comparison["random_forest_feature_importance"]
     sorted_fi = sorted(fi.items(), key=lambda kv: kv[1])
     names = [k for k, _ in sorted_fi]
     vals = [v * 100 for _, v in sorted_fi]
     bars = ax.barh(names, vals, color="#4338CA", height=0.62)
     for bar, val in zip(bars, vals):
-        ax.text(val + 0.6, bar.get_y() + bar.get_height() / 2, f"{val:.1f}%", va="center", fontsize=8.2, fontweight="bold")
+        ax.text(val + 0.6, bar.get_y() + bar.get_height() / 2, f"{val:.1f}%", va="center", fontsize=8.4, fontweight="bold")
     ax.set_title("Random Forest Feature Importance (8 Features)", fontsize=11, fontweight="bold", pad=10)
     ax.set_xlabel("Relative Importance (%)", fontsize=9.5)
     ax.set_xlim(0, max(vals) + 10)
     ax.grid(axis="x", linestyle="--", alpha=0.35)
+
+
+def plot_comparison(
+    comparison: Dict[str, Any],
+    graph_path: Path = DEFAULT_GRAPH_PATH,
+) -> Optional[Path]:
+    """Generates a publication-ready 3-panel comparison chart: RF vs. K-Means."""
+    plt = _import_pyplot()
+    if plt is None:
+        print("[RF] Skipping comparison plot (matplotlib not installed).")
+        return None
+
+    graph_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, axes = plt.subplots(1, 3, figsize=(17, 5.4), dpi=180)
+    fig.patch.set_facecolor("#FFFFFF")
+
+    _draw_overall_performance(axes[0], comparison, fmt="{:.1f}%")
+    _draw_condition_detection(axes[1], comparison, fmt="{:.1f}%")
+    _draw_feature_importance(axes[2], comparison)
 
     fig.suptitle(
         "VoltWise Anomaly Detection Benchmark: Supervised Random Forest vs. Unsupervised K-Means Distance",
@@ -628,6 +656,201 @@ def plot_comparison(
     fig.savefig(graph_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
     return graph_path
+
+
+def plot_individual_rf_metrics(
+    comparison: Dict[str, Any],
+    out_dir: Path = DEFAULT_RF_METRICS_DIR,
+) -> List[Path]:
+    """Generates 5 standalone high-resolution (300 DPI) Random Forest evaluation charts."""
+    plt = _import_pyplot()
+    if plt is None:
+        print("[RF] Skipping standalone RF metric plots (matplotlib not installed).")
+        return []
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    generated: List[Path] = []
+
+    ds = comparison["dataset_sizes"]
+    tc = ds["test_class_counts"]
+    sc = ds["test_subtype_counts"]
+    rf_cfg = comparison["random_forest_config"]
+    bp = rf_cfg["best_params"]
+    rf50 = comparison["models"]["random_forest_050"]
+    rf85 = comparison["models"]["random_forest_085"]
+    km = comparison["models"]["kmeans_distance"]
+
+    # 1. Overall Classification Performance
+    fig, ax = plt.subplots(figsize=(9.5, 6.2), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+    _draw_overall_performance(ax, comparison, fmt="{:.2f}%")
+    ax.set_title("")
+    fig.suptitle("VoltWise Anomaly Detection — Overall Classification Performance", fontsize=13.5, fontweight="bold", y=0.97)
+    fig.text(
+        0.5,
+        0.915,
+        f"Chronological Test Split (N = {ds['test']:,}: {tc['normal']:,} Normal, {tc['abnormal']:,} Abnormal)",
+        ha="center",
+        fontsize=9.8,
+        color="#334155",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.89])
+    p1 = out_dir / "rf_1_overall_performance.png"
+    fig.savefig(p1, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    generated.append(p1)
+
+    # 2. Detection Rate by Electrical Condition
+    fig, ax = plt.subplots(figsize=(10, 6.2), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+    _draw_condition_detection(ax, comparison, fmt="{:.2f}%")
+    ax.set_title("")
+    fig.suptitle("VoltWise Anomaly Detection — Detection Rate by Electrical Condition", fontsize=13.5, fontweight="bold", y=0.97)
+    fig.text(
+        0.5,
+        0.915,
+        f"Test Subtypes: Normal ({sc['normal']:,}) | Overload ({sc['overcurrent_overload']:,}) | "
+        f"Voltage Sag ({sc['voltage_sag']:,}) | Voltage Swell ({sc['voltage_swell']:,}) | Rogue Load ({sc['rogue_load']:,})",
+        ha="center",
+        fontsize=9.2,
+        color="#334155",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.89])
+    p2 = out_dir / "rf_2_condition_detection_rate.png"
+    fig.savefig(p2, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    generated.append(p2)
+
+    # 3. Random Forest Feature Importance
+    fig, ax = plt.subplots(figsize=(9.5, 6.0), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+    _draw_feature_importance(ax, comparison)
+    ax.set_title("")
+    fig.suptitle("VoltWise Random Forest — Feature Importance (8 Telemetry Features)", fontsize=13.5, fontweight="bold", y=0.97)
+    fig.text(
+        0.5,
+        0.915,
+        f"Best Params: n_estimators={bp['n_estimators']}, max_depth={bp['max_depth']}, min_samples_leaf={bp['min_samples_leaf']}  |  Validation F1 = {rf_cfg['validation_f1']:.4f}",
+        ha="center",
+        fontsize=9.5,
+        color="#334155",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.89])
+    p3 = out_dir / "rf_3_feature_importance.png"
+    fig.savefig(p3, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    generated.append(p3)
+
+    # 4. Side-by-Side Confusion Matrices
+    fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.8), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+    cm_specs = [
+        (f"Random Forest (p >= 0.50)", rf50, "Blues"),
+        (f"Random Forest (p >= 0.85, Tier 2 Trip)", rf85, "Greens"),
+        (f"K-Means Distance (d > {km['threshold']:.2f})", km, "Oranges"),
+    ]
+    cell_tags = [["TN", "FP"], ["FN", "TP"]]
+    tick_labels = ["Normal", "Abnormal"]
+    for ax, (title, m, cmap) in zip(axes, cm_specs):
+        cm = m["confusion_matrix"]
+        mat = np.array([[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]], dtype=float)
+        row_sums = mat.sum(axis=1, keepdims=True)
+        pct = np.divide(mat, row_sums, out=np.zeros_like(mat), where=row_sums > 0) * 100.0
+        ax.imshow(mat, interpolation="nearest", cmap=cmap, vmin=0)
+        thresh = mat.max() * 0.5
+        for i in range(2):
+            for j in range(2):
+                val = int(mat[i, j])
+                color = "#FFFFFF" if val > thresh else "#0F172A"
+                ax.text(
+                    j,
+                    i,
+                    f"{cell_tags[i][j]}: {val:,}\n({pct[i, j]:.2f}%)",
+                    ha="center",
+                    va="center",
+                    color=color,
+                    fontsize=9.5,
+                    fontweight="bold",
+                )
+        ax.set_xticks([0, 1])
+        ax.set_yticks([0, 1])
+        ax.set_xticklabels(tick_labels, fontsize=9.2)
+        ax.set_yticklabels(tick_labels, fontsize=9.2)
+        ax.set_xlabel("Predicted Label", fontsize=9.5, fontweight="bold")
+        ax.set_ylabel("True Label", fontsize=9.5, fontweight="bold")
+        ax.set_title(
+            f"{title}\nAcc {m['accuracy']*100:.2f}% | F1 {m['f1_score']*100:.2f}% | FPR {m['false_positive_rate']*100:.2f}%",
+            fontsize=9.8,
+            fontweight="bold",
+            pad=8,
+        )
+
+    fig.suptitle(f"VoltWise Anomaly Confusion Matrices (Test Split N = {ds['test']:,})", fontsize=13.5, fontweight="bold", y=0.99)
+    plt.tight_layout(rect=[0, 0, 1, 0.92])
+    p4 = out_dir / "rf_4_confusion_matrices.png"
+    fig.savefig(p4, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    generated.append(p4)
+
+    # 5. False Positive Rate & Inference Latency Trade-off
+    fig, (ax_fpr, ax_lat) = plt.subplots(1, 2, figsize=(12, 5.4), dpi=300)
+    fig.patch.set_facecolor("#FFFFFF")
+
+    model_labels = ["RF\n(p >= 0.50)", "RF\n(p >= 0.85 Trip)", f"K-Means\n(d > {km['threshold']:.2f})"]
+    colors = ["#1D4ED8", "#059669", "#D97706"]
+
+    fpr_vals = [rf50["false_positive_rate"] * 100, rf85["false_positive_rate"] * 100, km["false_positive_rate"] * 100]
+    fp_counts = [rf50["confusion_matrix"]["fp"], rf85["confusion_matrix"]["fp"], km["confusion_matrix"]["fp"]]
+    bars_fpr = ax_fpr.bar(model_labels, fpr_vals, color=colors, width=0.52)
+    for bar, val, fp in zip(bars_fpr, fpr_vals, fp_counts):
+        ax_fpr.text(
+            bar.get_x() + bar.get_width() / 2,
+            val + 0.03,
+            f"{val:.2f}%\n({fp} FP)",
+            ha="center",
+            va="bottom",
+            fontsize=8.8,
+            fontweight="bold",
+        )
+    ax_fpr.set_title("False Positive Rate on Normal Telemetry", fontsize=11, fontweight="bold", pad=10)
+    ax_fpr.set_ylabel("False Positive Rate (%) — Lower is Better", fontsize=9.2)
+    ax_fpr.set_ylim(0, max(fpr_vals) + 0.35)
+    ax_fpr.grid(axis="y", linestyle="--", alpha=0.35)
+
+    lat_vals = [rf50["single_sample_latency_ms"], rf85["single_sample_latency_ms"], km["single_sample_latency_ms"]]
+    batch_vals = [rf50["batch_inference_ms"], rf85["batch_inference_ms"], km["batch_inference_ms"]]
+    bars_lat = ax_lat.bar(model_labels, lat_vals, color=colors, width=0.52)
+    for bar, lat, bat in zip(bars_lat, lat_vals, batch_vals):
+        ax_lat.text(
+            bar.get_x() + bar.get_width() / 2,
+            lat + max(lat_vals) * 0.025,
+            f"{lat:.2f} ms\n(batch: {bat:.1f} ms)",
+            ha="center",
+            va="bottom",
+            fontsize=8.5,
+            fontweight="bold",
+        )
+    ax_lat.set_title("Inference Latency (Single-Sample vs. Full Test Batch)", fontsize=11, fontweight="bold", pad=10)
+    ax_lat.set_ylabel("Single-Sample Latency (ms)", fontsize=9.2)
+    ax_lat.set_ylim(0, max(lat_vals) * 1.24)
+    ax_lat.grid(axis="y", linestyle="--", alpha=0.35)
+
+    fig.suptitle("VoltWise Anomaly Detection — False Alarm Rate & Inference Latency", fontsize=13.5, fontweight="bold", y=0.98)
+    fig.text(
+        0.5,
+        0.92,
+        f"Chronological Splits — Train: {ds['train']:,} | Validation: {ds['validation']:,} | Test: {ds['test']:,} (Batch = {ds['test']:,} rows)",
+        ha="center",
+        fontsize=9.3,
+        color="#334155",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.89])
+    p5 = out_dir / "rf_5_fpr_and_latency.png"
+    fig.savefig(p5, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    generated.append(p5)
+
+    return generated
 
 
 def train_and_compare(
@@ -789,13 +1012,25 @@ def train_and_compare(
         json.dump(comparison_report, f, indent=2)
 
     plot_comparison(comparison_report, graph_path)
+    plot_individual_rf_metrics(comparison_report, DEFAULT_RF_METRICS_DIR)
     return comparison_report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train VoltWise Random Forest Anomaly Classifier & benchmark vs K-Means")
     parser.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR)
+    parser.add_argument("--plot-only", action="store_true", help="Regenerate RF metric graphs from existing comparison JSON without retraining")
     args = parser.parse_args()
+
+    if args.plot_only:
+        report = json.loads(DEFAULT_COMPARISON_PATH.read_text(encoding="utf-8"))
+        combined = plot_comparison(report, DEFAULT_GRAPH_PATH)
+        individual = plot_individual_rf_metrics(report, DEFAULT_RF_METRICS_DIR)
+        if combined:
+            print(f"Generated combined comparison graph -> {combined}")
+        for p in individual:
+            print(f"Generated RF metric graph -> {p}")
+        raise SystemExit(0)
 
     report = train_and_compare(raw_dir=args.raw_dir)
     print("\n================ VOLTWISE ANOMALY BENCHMARK ================")
